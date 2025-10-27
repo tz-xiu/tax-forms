@@ -14,12 +14,14 @@ The Tax Forms Engine is a Node.js-based application designed to streamline the g
 
 ## 🚀 Features
 
+- **Modern Web Interface** - Beautiful gradient UI with drag-and-drop file upload
+- **Document Preview** - Preview HTML output before generating PDF
 - **Dynamic Template Engine** - LiquidJS-powered templates for flexible document customization
 - **CSV Data Processing** - Robust parsing and validation of input data
 - **PDF Generation** - High-quality, print-ready PDF output via Puppeteer
 - **Professional Styling** - ATO-compliant formatting with customizable branding
 - **Error Handling** - Comprehensive validation and error reporting
-- **Web Interface** - User-friendly upload and preview interface
+- **Progress Tracking** - Real-time progress indicators during generation
 
 ## 🛠 Technology Stack
 
@@ -61,9 +63,32 @@ The Tax Forms Engine is a Node.js-based application designed to streamline the g
    ```bash
    npm run dev
    ```
-   Navigate to `http://localhost:3000` to see the landing page.
+   Navigate to `http://localhost:3000` to access the web interface.
 
 ## 🎯 Usage
+
+### Quick Start (Web Interface)
+
+1. **Start the server**
+   ```bash
+   npm run dev
+   ```
+
+2. **Open your browser**
+   Navigate to `http://localhost:3000`
+
+3. **Upload CSV file**
+   - Drag and drop your CSV file, or
+   - Click the upload zone to browse
+
+4. **Select document type**
+   - Business Activity Statement (BAS)
+   - Depreciation Schedule
+   - Profit & Loss Statement
+
+5. **Generate document**
+   - Click "Preview HTML" to review before generating
+   - Click "Generate PDF" for direct PDF download
 
 ### Development Mode
 
@@ -79,6 +104,14 @@ Run the optimized production server:
 
 ```bash
 npm start
+```
+
+### Testing Web Interface
+
+Run the automated web interface tests:
+
+```bash
+bash scripts/test-web-interface.sh
 ```
 
 ### Running Tests
@@ -155,11 +188,59 @@ WATERMARK=DRAFT
 
 ## 📊 API Endpoints
 
-### GET /
-Landing page with system information
+### Web Interface
 
-### GET /health
+#### GET /
+Main web interface for document generation
+
+**Features:**
+- Drag-and-drop file upload
+- Document type selection
+- HTML preview
+- PDF generation
+- Progress indicators
+- Error handling
+
+### API Endpoints
+
+#### GET /health
 Health check endpoint returning server status
+
+**Response:**
+```json
+{
+  "status": "ok",
+  "environment": "development",
+  "timestamp": "2024-10-27T00:00:00.000Z"
+}
+```
+
+#### GET /api/document-types
+Get list of supported document types
+
+**Response:**
+```json
+{
+  "success": true,
+  "documentTypes": [
+    {
+      "type": "bas",
+      "name": "Business Activity Statement",
+      "template": "bas.liquid"
+    },
+    {
+      "type": "depreciation",
+      "name": "Depreciation Schedule",
+      "template": "depreciation.liquid"
+    },
+    {
+      "type": "profitloss",
+      "name": "Profit & Loss Statement",
+      "template": "profitloss.liquid"
+    }
+  ]
+}
+```
 
 ### POST /api/parse-csv
 Upload and parse CSV file into template-ready format
@@ -223,8 +304,27 @@ Generate Depreciation Schedule HTML from CSV data
 }
 ```
 
-### POST /api/generate/:type/pdf (Coming Soon)
-Generate PDF for specified document type (bas, depreciation, profitloss)
+### POST /api/generate/:type/pdf
+Generate PDF document from CSV
+
+**Parameters:**
+- `csvFile` (file): CSV file to upload
+- `type` (path): Document type (bas, depreciation, profitloss)
+- `draft` (query): Include draft watermark (default: true)
+- `format` (query): PDF format (default: A4)
+
+**Response:**
+PDF file download with filename: `{type}_{client}_{timestamp}.pdf`
+
+### POST /api/generate/:type/preview
+Generate HTML preview without PDF conversion
+
+**Parameters:**
+- `csvFile` (file): CSV file to upload
+- `type` (path): Document type (bas, depreciation, profitloss)
+
+**Response:**
+HTML content of the document
 
 ## 🧪 Testing
 
@@ -284,6 +384,8 @@ Example: `[TASK-04] Implement BAS GST calculations`
 Additional documentation is available in the `docs/` directory:
 
 - [Architecture Documentation](docs/ARCHITECTURE.md) - System design and architecture
+- [Web Interface Guide](docs/WEB-INTERFACE-GUIDE.md) - User guide for web interface
+- [PDF Generation Guide](docs/PDF-GENERATION-GUIDE.md) - PDF generation documentation
 - [Task Documents](prd/PROJECT_TASKS_INDEX.md) - Implementation tasks and timeline
 - [Requirements](prd/requirements.md) - Business requirements and specifications
 
@@ -318,23 +420,23 @@ For issues, questions, or contributions:
 ## 🗺 Roadmap
 
 ### Phase 1: Foundation ✅
-- Project setup and infrastructure
-- CSV parser implementation
-- Template engine integration
+- ✅ Project setup and infrastructure
+- ✅ CSV parser implementation
+- ✅ Template engine integration
 
-### Phase 2: Document Templates ⏳
+### Phase 2: Document Templates ✅
 - ✅ BAS template implementation
 - ✅ Depreciation schedule template
-- 🔄 Profit & Loss template
+- ✅ Profit & Loss template
 
-### Phase 3: PDF & Interface
-- PDF generation service
-- Web interface development
+### Phase 3: PDF & Interface ✅
+- ✅ PDF generation service
+- ✅ Web interface development (drag-and-drop, preview, PDF download)
 
-### Phase 4: Testing & Deployment
-- Integration testing
-- Production deployment
-- User acceptance testing
+### Phase 4: Testing & Deployment ⏳
+- 🔄 Integration testing
+- ⏳ Production deployment
+- ⏳ User acceptance testing
 
 ## 📊 Performance Targets
 
@@ -350,7 +452,20 @@ Built with modern Node.js best practices for Australian tax professionals and ac
 ---
 
 **Version:** 1.0.0  
-**Last Updated:** October 2024  
+**Last Updated:** October 27, 2024  
 **Node.js:** 18+  
-**Status:** In Development
+**Status:** Ready for Integration Testing
+
+### ✅ Completed Implementation
+
+- [x] Project Setup (TASK-01)
+- [x] CSV Parser (TASK-02)
+- [x] Template Engine (TASK-03)
+- [x] BAS Template (TASK-04)
+- [x] Depreciation Template (TASK-05)
+- [x] Profit & Loss Template (TASK-06)
+- [x] PDF Generation (TASK-07)
+- [x] Web Interface (TASK-08)
+
+**Next:** Integration Testing (TASK-09)
 

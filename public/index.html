@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Australian Tax Reporting Engine</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <h1>🧾 Tax Reporting Engine</h1>
+        <p class="tagline">Dynamic Australian Tax Document Generation</p>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Upload Section -->
+      <section class="card upload-section">
+        <h2>Upload CSV Data</h2>
+        <p class="instruction">
+          Upload your CSV file containing tax data to generate professional documents.
+        </p>
+
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">📁</div>
+          <p class="upload-text">
+            <strong>Drop CSV file here</strong> or click to browse
+          </p>
+          <p class="upload-hint">Maximum file size: 10MB</p>
+          <input type="file" id="fileInput" accept=".csv" hidden>
+        </div>
+
+        <div class="file-info" id="fileInfo" style="display: none;">
+          <div class="file-details">
+            <span class="file-name" id="fileName"></span>
+            <span class="file-size" id="fileSize"></span>
+          </div>
+          <button class="btn-remove" id="removeFile">✕</button>
+        </div>
+      </section>
+
+      <!-- Document Type Selection -->
+      <section class="card document-selection" id="documentSelection" style="display: none;">
+        <h2>Select Document Type</h2>
+        <p class="instruction">Choose the type of document you want to generate.</p>
+
+        <div class="document-types">
+          <label class="document-type-card">
+            <input type="radio" name="docType" value="bas" checked>
+            <div class="card-content">
+              <div class="card-icon">📊</div>
+              <h3>Business Activity Statement</h3>
+              <p>GST calculations and reporting</p>
+            </div>
+          </label>
+
+          <label class="document-type-card">
+            <input type="radio" name="docType" value="depreciation">
+            <div class="card-content">
+              <div class="card-icon">📉</div>
+              <h3>Depreciation Schedule</h3>
+              <p>Asset depreciation summary</p>
+            </div>
+          </label>
+
+          <label class="document-type-card">
+            <input type="radio" name="docType" value="profitloss">
+            <div class="card-content">
+              <div class="card-icon">💰</div>
+              <h3>Profit & Loss Statement</h3>
+              <p>Financial performance report</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Options -->
+        <div class="options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="includeDraft" checked>
+            Include "DRAFT" watermark
+          </label>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="actions">
+          <button class="btn btn-secondary" id="previewBtn">
+            👁️ Preview HTML
+          </button>
+          <button class="btn btn-primary" id="generateBtn">
+            📄 Generate PDF
+          </button>
+        </div>
+      </section>
+
+      <!-- Progress Section -->
+      <section class="card progress-section" id="progressSection" style="display: none;">
+        <div class="progress-content">
+          <div class="spinner"></div>
+          <p class="progress-text" id="progressText">Processing your request...</p>
+          <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Error Section -->
+      <section class="alert alert-error" id="errorSection" style="display: none;">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-content">
+          <h3>Error</h3>
+          <p id="errorMessage"></p>
+        </div>
+        <button class="alert-close" id="closeError">✕</button>
+      </section>
+
+      <!-- Success Section -->
+      <section class="alert alert-success" id="successSection" style="display: none;">
+        <div class="alert-icon">✅</div>
+        <div class="alert-content">
+          <h3>Success!</h3>
+          <p id="successMessage"></p>
+        </div>
+        <button class="alert-close" id="closeSuccess">✕</button>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>&copy; 2024 Tax Reporting Engine | Version 1.0</p>
+      <p class="footer-note">
+        For professional use only. All generated documents must be reviewed by a qualified accountant.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal" id="previewModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Document Preview</h2>
+        <button class="modal-close" id="closePreview">✕</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="previewFrame" frameborder="0"></iframe>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="closePreviewBtn">Close</button>
+        <button class="btn btn-primary" id="generateFromPreview">Generate PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
+
