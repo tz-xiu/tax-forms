@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profit & Loss Statement</title>
+  <style>
+    /* Base styles for all documents */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Arial', 'Helvetica', sans-serif;
+      font-size: 11pt;
+      line-height: 1.4;
+      color: #333;
+      background-color: #fff;
+    }
+
+    .container {
+      max-width: 210mm;
+      margin: 0 auto;
+      padding: 20mm 15mm;
+    }
+
+    /* Header styles */
+    .document-header {
+      border-bottom: 2px solid #003366;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+    }
+
+    .company-logo {
+      max-height: 60px;
+      margin-bottom: 10px;
+    }
+
+    .document-title {
+      font-size: 24pt;
+      font-weight: bold;
+      color: #003366;
+      margin-bottom: 5px;
+    }
+
+    .document-subtitle {
+      font-size: 12pt;
+      color: #666;
+    }
+
+    /* Client info section */
+    .client-info {
+      background-color: #f5f5f5;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-left: 4px solid #003366;
+    }
+
+    .client-info-row {
+      display: flex;
+      margin-bottom: 8px;
+    }
+
+    .client-info-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .client-info-label {
+      font-weight: bold;
+      width: 150px;
+      color: #003366;
+    }
+
+    .client-info-value {
+      flex: 1;
+    }
+
+    /* Table styles */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    th {
+      background-color: #003366;
+      color: white;
+      padding: 10px;
+      text-align: left;
+      font-weight: bold;
+    }
+
+    th.amount-header,
+    td.amount {
+      text-align: right;
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    tr:hover {
+      background-color: #f9f9f9;
+    }
+
+    .amount {
+      font-family: 'Courier New', monospace;
+    }
+
+    .total-row {
+      font-weight: bold;
+      background-color: #f0f0f0;
+      border-top: 2px solid #003366;
+    }
+
+    .total-row td {
+      padding: 12px 10px;
+      font-size: 12pt;
+    }
+
+    .subtotal-row {
+      font-weight: bold;
+      background-color: #f8f8f8;
+    }
+
+    /* Section headings */
+    .section-heading {
+      font-size: 16pt;
+      font-weight: bold;
+      color: #003366;
+      margin-top: 25px;
+      margin-bottom: 15px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #003366;
+    }
+
+    /* Footer styles */
+    .document-footer {
+      margin-top: 40px;
+      padding-top: 15px;
+      border-top: 1px solid #ddd;
+      font-size: 9pt;
+      color: #666;
+    }
+
+    .footer-row {
+      margin-bottom: 5px;
+    }
+
+    .disclaimer {
+      font-style: italic;
+      margin-top: 10px;
+      color: #888;
+    }
+
+    /* Utility classes */
+    .text-right {
+      text-align: right;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .text-bold {
+      font-weight: bold;
+    }
+
+    .text-muted {
+      color: #666;
+    }
+
+    .mb-10 {
+      margin-bottom: 10px;
+    }
+
+    .mb-20 {
+      margin-bottom: 20px;
+    }
+
+    .mt-20 {
+      margin-top: 20px;
+    }
+
+    /* Print styles */
+    @media print {
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+
+      @page {
+        margin: 20mm 15mm;
+        size: A4;
+      }
+
+      tr:hover {
+        background-color: transparent;
+      }
+
+      /* Ensure tables don't break across pages */
+      table {
+        page-break-inside: auto;
+      }
+
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+
+      thead {
+        display: table-header-group;
+      }
+
+      .section-heading {
+        page-break-after: avoid;
+      }
+    }
+  </style><style>
+  .pl-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .pl-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .section-header {
+    background-color: #003366;
+    color: white;
+    font-weight: bold;
+    font-size: 12pt;
+    padding: 10px;
+  }
+
+  .category-header {
+    background-color: #e6f2ff;
+    font-weight: bold;
+    color: #003366;
+    padding-left: 20px;
+  }
+
+  .line-item {
+    padding-left: 40px;
+    font-size: 10pt;
+  }
+
+  .subtotal-row {
+    background-color: #f5f5f5;
+    font-weight: bold;
+    border-top: 1px solid #003366;
+  }
+
+  .total-row {
+    background-color: #d9e6f2;
+    font-weight: bold;
+    font-size: 12pt;
+    border-top: 2px solid #003366;
+    border-bottom: 2px solid #003366;
+  }
+
+  .grand-total {
+    background-color: #003366;
+    color: white;
+    font-weight: bold;
+    font-size: 13pt;
+    border-top: 3px solid #003366;
+  }
+
+  .amount-col {
+    text-align: right;
+    width: 150px;
+    font-family: 'Courier New', monospace;
+  }
+
+  .description-col {
+    width: auto;
+  }
+
+  .positive-amount {
+    color: #006400;
+  }
+
+  .negative-amount {
+    color: #c00;
+  }
+
+  .metric-box {
+    background-color: white;
+    border: 1px solid #ddd;
+    padding: 15px;
+    margin: 10px 0;
+    border-left: 4px solid #003366;
+  }
+
+  .metric-label {
+    font-size: 10pt;
+    color: #666;
+  }
+
+  .metric-value {
+    font-size: 18pt;
+    font-weight: bold;
+    color: #003366;
+    margin-top: 5px;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+  }
+
+  .percentage-bar {
+    background-color: #e0e0e0;
+    height: 8px;
+    border-radius: 4px;
+    margin-top: 5px;
+    overflow: hidden;
+  }
+
+  .percentage-fill {
+    background-color: #003366;
+    height: 100%;
+    transition: width 0.3s ease;
+  }
+
+  .notes-section {
+    background-color: #f9f9f9;
+    padding: 15px;
+    margin-top: 30px;
+    border-left: 3px solid #003366;
+  }
+
+  .notes-section h4 {
+    margin-bottom: 10px;
+    color: #003366;
+  }
+
+  .notes-section p {
+    margin-bottom: 5px;
+    font-size: 10pt;
+  }
+
+  .alert-box {
+    background-color: #fff3cd;
+    padding: 15px;
+    margin-top: 20px;
+    border: 1px solid #ffc107;
+  }
+
+  .alert-box h4 {
+    margin-bottom: 10px;
+    color: #856404;
+  }
+
+  .alert-box ul {
+    margin-top: 10px;
+    margin-left: 20px;
+  }
+
+  .alert-box li {
+    margin-bottom: 5px;
+  }
+
+  .ratio-table {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+  }
+
+  .ratio-table tr {
+    border: 1px solid #ddd;
+  }
+
+  .ratio-table td {
+    padding: 8px;
+    border: 1px solid #ddd;
+  }
+
+  .ratio-table .header-row {
+    background-color: #f5f5f5;
+  }
+
+  .ratio-table .header-row td {
+    font-weight: bold;
+  }
+
+  .indicator-healthy {
+    color: #0a0;
+  }
+
+  .indicator-moderate {
+    color: #fa0;
+  }
+
+  .indicator-warning {
+    color: #c00;
+  }
+</style></head>
+<body>
+  <div class="container"><div class="document-header"><img src="/images/logo.png" alt="Your Accounting Firm" class="company-logo"><div class="document-title">Profit & Loss Statement</div>
+      <div class="document-subtitle">Statement of Financial Performance</div>
+    </div><div class="client-info"><div class="client-info-row">
+        <span class="client-info-label">Client Name:</span>
+        <span class="client-info-value">Sample Company Pty Ltd</span>
+      </div><div class="client-info-row">
+        <span class="client-info-label">ABN:</span>
+        <span class="client-info-value">12 345 678 901</span>
+      </div><div class="client-info-row">
+        <span class="client-info-label">Period:</span>
+        <span class="client-info-value">2024-FY</span>
+      </div><div class="client-info-row">
+        <span class="client-info-label">Email:</span>
+        <span class="client-info-value">info@samplecompany.com.au</span>
+      </div><div class="client-info-row">
+        <span class="client-info-label">Phone:</span>
+        <span class="client-info-value"></span>
+      </div></div><!-- Calculate Totals --><!-- Tax is not included in CSV data structure yet, so set to 0 for now --><!-- Calculate Margins --><!-- Key Metrics Dashboard -->
+<div class="metrics-grid">
+  <div class="metric-box">
+    <div class="metric-label">Total Revenue</div>
+    <div class="metric-value positive-amount">$384,750.00</div>
+  </div>
+  <div class="metric-box">
+    <div class="metric-label">Gross Profit</div>
+    <div class="metric-valuepositive-amount">
+      $264,750.00
+    </div>
+    <div class="percentage-bar">
+      <div class="percentage-fill" style="width: 68.81091617933723%;"></div>
+    </div>
+    <small>68.8% margin</small>
+  </div>
+  <div class="metric-box">
+    <div class="metric-label">Net Profit</div>
+    <div class="metric-valuepositive-amount">
+      $71,450.00
+    </div>
+    <div class="percentage-bar">
+      <div class="percentage-fill" style="width: 18.57050032488629%;"></div>
+    </div>
+    <small>18.6% margin</small>
+  </div>
+</div>
+
+<!-- Main P&L Table -->
+<table class="pl-table">
+  <!-- INCOME SECTION -->
+  <tr class="section-header">
+    <td colspan="2">INCOME</td>
+  </tr><tr class="category-header">
+      <td colspan="2">Sales Revenue</td>
+    </tr><tr>
+        <td class="description-col line-item">Product Sales</td>
+        <td class="amount-col">$250,000.00</td>
+      </tr><tr>
+        <td class="description-col line-item">Service Revenue</td>
+        <td class="amount-col">$85,000.00</td>
+      </tr><tr class="category-header">
+      <td colspan="2">Service Revenue</td>
+    </tr><tr>
+        <td class="description-col line-item">Consulting Services</td>
+        <td class="amount-col">$45,000.00</td>
+      </tr><tr class="category-header">
+      <td colspan="2">Interest Income</td>
+    </tr><tr>
+        <td class="description-col line-item">Bank Interest</td>
+        <td class="amount-col">$1,250.00</td>
+      </tr><tr class="category-header">
+      <td colspan="2">Other Income</td>
+    </tr><tr>
+        <td class="description-col line-item">Other Income</td>
+        <td class="amount-col">$3,500.00</td>
+      </tr><tr class="total-row">
+    <td class="description-col">TOTAL INCOME</td>
+    <td class="amount-col">$384,750.00</td>
+  </tr><!-- COST OF GOODS SOLD -->
+    <tr class="section-header">
+      <td colspan="2">COST OF GOODS SOLD</td>
+    </tr><tr>
+        <td class="description-col line-item">Cost of Goods Sold</td>
+        <td class="amount-col">$120,000.00</td>
+      </tr><tr class="subtotal-row">
+      <td class="description-col">TOTAL COST OF GOODS SOLD</td>
+      <td class="amount-col">$120,000.00</td>
+    </tr>
+
+    <tr class="total-row">
+      <td class="description-col">GROSS PROFIT</td>
+      <td class="amount-colpositive-amount">
+        $264,750.00
+      </td>
+    </tr><!-- OPERATING EXPENSES -->
+  <tr class="section-header">
+    <td colspan="2">OPERATING EXPENSES</td>
+  </tr><tr class="category-header">
+      <td colspan="2">Operating Expenses</td>
+    </tr><tr>
+        <td class="description-col line-item">Rent</td>
+        <td class="amount-col">$36,000.00</td>
+      </tr><tr>
+        <td class="description-col line-item">Utilities</td>
+        <td class="amount-col">$8,400.00</td>
+      </tr><tr>
+        <td class="description-col line-item">Marketing and Advertising</td>
+        <td class="amount-col">$15,000.00</td>
+      </tr><tr>
+        <td class="description-col line-item">Insurance</td>
+        <td class="amount-col">$6,500.00</td>
+      </tr><tr class="subtotal-row">
+      <td class="description-col" style="padding-left: 30px;">Operating Expenses Subtotal</td>
+      <td class="amount-col">$65,900.00</td>
+    </tr><tr class="category-header">
+      <td colspan="2">Administrative Expenses</td>
+    </tr><tr>
+        <td class="description-col line-item">Salaries and Wages</td>
+        <td class="amount-col">$95,000.00</td>
+      </tr><tr>
+        <td class="description-col line-item">Office Supplies</td>
+        <td class="amount-col">$3,200.00</td>
+      </tr><tr>
+        <td class="description-col line-item">Professional Fees</td>
+        <td class="amount-col">$8,500.00</td>
+      </tr><tr>
+        <td class="description-col line-item">Software Subscriptions</td>
+        <td class="amount-col">$4,800.00</td>
+      </tr><tr class="subtotal-row">
+      <td class="description-col" style="padding-left: 30px;">Administrative Expenses Subtotal</td>
+      <td class="amount-col">$111,500.00</td>
+    </tr><tr class="category-header">
+      <td colspan="2">Depreciation</td>
+    </tr><tr>
+        <td class="description-col line-item">Depreciation Expense</td>
+        <td class="amount-col">$12,000.00</td>
+      </tr><tr class="subtotal-row">
+      <td class="description-col" style="padding-left: 30px;">Depreciation Subtotal</td>
+      <td class="amount-col">$12,000.00</td>
+    </tr><tr class="category-header">
+      <td colspan="2">Interest Expense</td>
+    </tr><tr>
+        <td class="description-col line-item">Bank Interest and Fees</td>
+        <td class="amount-col">$2,100.00</td>
+      </tr><tr class="subtotal-row">
+      <td class="description-col" style="padding-left: 30px;">Interest Expense Subtotal</td>
+      <td class="amount-col">$2,100.00</td>
+    </tr><tr class="category-header">
+      <td colspan="2">Other Expenses</td>
+    </tr><tr>
+        <td class="description-col line-item">Miscellaneous Expenses</td>
+        <td class="amount-col">$1,800.00</td>
+      </tr><tr class="subtotal-row">
+      <td class="description-col" style="padding-left: 30px;">Other Expenses Subtotal</td>
+      <td class="amount-col">$1,800.00</td>
+    </tr><tr class="total-row">
+    <td class="description-col">TOTAL OPERATING EXPENSES</td>
+    <td class="amount-col">$193,300.00</td>
+  </tr>
+
+  <!-- NET PROFIT BEFORE TAX -->
+  <tr class="total-row">
+    <td class="description-col">NET PROFIT BEFORE TAX</td>
+    <td class="amount-colpositive-amount">
+      $71,450.00
+    </td>
+  </tr>
+
+  <!-- TAX --><!-- NET PROFIT AFTER TAX -->
+  <tr class="grand-total">
+    <td class="description-col">NET PROFIT AFTER TAX</td>
+    <td class="amount-col">$71,450.00</td>
+  </tr>
+</table>
+
+<!-- Financial Ratios & Analysis -->
+<div style="margin-top: 40px;">
+  <h3>Financial Ratios & Analysis</h3>
+  
+  <table class="ratio-table">
+    <tr class="header-row">
+      <td>Ratio</td>
+      <td style="text-align: right;">Value</td>
+      <td>Interpretation</td>
+    </tr>
+    
+    <tr>
+      <td>Gross Profit Margin</td>
+      <td style="text-align: right; font-family: monospace;">
+        68.8%
+      </td>
+      <td style="font-size: 10pt;"><span class="indicator-healthy">● Healthy</span></td>
+    </tr>
+    
+    <tr>
+      <td>Net Profit Margin</td>
+      <td style="text-align: right; font-family: monospace;">
+        18.6%
+      </td>
+      <td style="font-size: 10pt;"><span class="indicator-healthy">● Excellent</span></td>
+    </tr>
+    
+    <tr>
+      <td>Operating Expense Ratio</td>
+      <td style="text-align: right; font-family: monospace;">
+        50.2%
+      </td>
+      <td style="font-size: 10pt;"><span class="indicator-moderate">● Acceptable</span></td>
+    </tr>
+  </table>
+</div>
+
+<!-- Notes and Assumptions -->
+<div class="notes-section">
+  <h4>Notes and Accounting Policies</h4>
+  <p><strong>Accounting Basis:</strong> Accrual Accounting</p>
+  <p><strong>Currency:</strong> Australian Dollars (AUD)</p>
+  <p><strong>Period:</strong> 2024-FY</p>
+  <p style="margin-top: 10px; font-size: 9pt; color: #666;">
+    <em>This statement has been prepared in accordance with generally accepted accounting principles. 
+    All figures should be reviewed and verified before use in official reporting.</em>
+  </p>
+</div><div class="document-footer">
+      <div class="footer-row">
+        <strong>Generated:</strong> 27/10/2025
+      </div>
+      <div class="footer-row">
+        <strong>Your Accounting Firm</strong>
+      </div>
+      <div class="disclaimer">
+        This document is for informational purposes only and should be reviewed by a qualified professional.
+      </div>
+    </div></div>
+
+      <style>
+        @media print, screen {
+          .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 120px;
+            font-weight: bold;
+            color: rgba(200, 200, 200, 0.3);
+            z-index: 1000;
+            pointer-events: none;
+            user-select: none;
+            white-space: nowrap;
+          }
+        }
+      </style>
+      <div class="watermark">DRAFT</div>
+    </body>
+</html>
+

@@ -335,6 +335,83 @@ router.post('/generate/depreciation', upload.single('csvFile'), async (req, res)
   }
 });
 
+/**
+ * POST /api/generate/profitloss
+ * Generate Profit & Loss Statement HTML from CSV data
+ */
+router.post('/generate/profitloss', upload.single('csvFile'), async (req, res) => {
+  try {
+    // Validate file exists
+    if (!req.file) {
+      return res.status(400).json({ 
+        error: 'FileUploadError',
+        message: 'No file uploaded. Please select a CSV file.' 
+      });
+    }
+
+    console.log(`Generating P&L from CSV: ${req.file.originalname} (${req.file.size} bytes)`);
+
+    // Parse CSV from buffer
+    const hierarchicalData = csvParser.parseCSV(req.file.buffer);
+    
+    // Map to P&L format
+    const plData = dataMapper.mapToProfitLoss(hierarchicalData);
+    
+    // Validate data
+    if (plData.income.total === 0 && plData.expenses.total === 0) {
+      return res.status(400).json({
+        error: 'ValidationError',
+        message: 'No income or expense data found in CSV',
+        hint: 'Ensure CSV contains income or expenses section with proper structure'
+      });
+    }
+
+    // Generate HTML from template
+    const templateService = require('../services/templateService');
+    const html = await templateService.generateDocument('profitloss', plData, true);
+    
+    console.log(`P&L generated successfully`);
+
+    // Return HTML and financial summary
+    res.json({
+      success: true,
+      message: 'Profit & Loss Statement generated successfully',
+      html: html,
+      summary: {
+        totalIncome: plData.calculations.totalIncome,
+        totalExpenses: plData.calculations.totalExpenses,
+        netProfit: plData.calculations.netProfit,
+        profitMargin: plData.calculations.profitMargin,
+        isProfitable: plData.calculations.isProfitable
+      },
+      metadata: {
+        filename: req.file.originalname,
+        size: req.file.size,
+        clientName: plData.clientInfo.name,
+        period: plData.period,
+        generatedAt: new Date().toISOString()
+      }
+    });
+
+  } catch (error) {
+    console.error('P&L generation error:', error);
+    
+    // Handle custom errors
+    if (error.name === 'CSVParseError' || 
+        error.name === 'DataValidationError' || 
+        error.name === 'FileUploadError') {
+      return res.status(error.statusCode || 400).json(error.toJSON());
+    }
+
+    // Handle generic errors
+    res.status(500).json({ 
+      error: 'InternalServerError',
+      message: 'Failed to generate Profit & Loss Statement', 
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+});
+
 // Apply multer error handler
 router.use(handleMulterError);
 

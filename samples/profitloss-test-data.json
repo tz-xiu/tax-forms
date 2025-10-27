@@ -1,0 +1,101 @@
+{
+  "clientInfo": {
+    "name": "Retail Business Pty Ltd",
+    "abn": "45678912345",
+    "period": "FY 2024 (1 July 2023 - 30 June 2024)"
+  },
+  "income": {
+    "sales": [
+      {
+        "description": "Retail Product Sales",
+        "amount": 450000,
+        "category": "sales",
+        "code": "retail_sales"
+      },
+      {
+        "description": "Online Sales",
+        "amount": 125000,
+        "category": "sales",
+        "code": "online_sales"
+      }
+    ],
+    "services": [],
+    "interest": [
+      {
+        "description": "Interest Income",
+        "amount": 2500,
+        "category": "interest",
+        "code": "interest"
+      }
+    ],
+    "other": [],
+    "total": 577500
+  },
+  "expenses": {
+    "cogs": [
+      {
+        "description": "Cost of Inventory Sold",
+        "amount": 230000,
+        "category": "cogs",
+        "code": "inventory"
+      }
+    ],
+    "operating": [
+      {
+        "description": "Retail Store Rent",
+        "amount": 48000,
+        "category": "operating",
+        "code": "lease"
+      },
+      {
+        "description": "Electricity",
+        "amount": 6000,
+        "category": "operating",
+        "code": "power"
+      }
+    ],
+    "administrative": [
+      {
+        "description": "Staff Wages & Salaries",
+        "amount": 120000,
+        "category": "administrative",
+        "code": "wages"
+      },
+      {
+        "description": "Accounting Fees",
+        "amount": 8000,
+        "category": "administrative",
+        "code": "accounting"
+      }
+    ],
+    "depreciation": [
+      {
+        "description": "Depreciation Expense",
+        "amount": 5000,
+        "category": "depreciation",
+        "code": "assets"
+      }
+    ],
+    "interest": [],
+    "other": [
+      {
+        "description": "Digital Marketing & Ads",
+        "amount": 15000,
+        "category": "other",
+        "code": "advertising"
+      }
+    ],
+    "total": 432000
+  },
+  "calculations": {
+    "totalIncome": 577500,
+    "totalExpenses": 432000,
+    "netProfit": 145500,
+    "profitMargin": 25.19,
+    "isProfitable": true
+  },
+  "period": "FY 2024",
+  "documentType": "Profit & Loss Statement",
+  "generatedDate": "2024-10-27T00:00:00.000Z"
+}
+
