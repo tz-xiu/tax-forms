@@ -1,0 +1,20 @@
+section,category,code,description,amount,period,other_data
+business_info,identity,abn,55566677788,,2023-2024,
+business_info,identity,name,MixedPay Services Pty Ltd,,2023-2024,
+business_info,contact,email,admin@mixedpay.com.au,,2023-2024,
+business_info,contact,phone,02 3333 4444,,2023-2024,
+business_info,contact,address,500 Mixed St Sydney NSW 2000,,2023-2024,
+business_info,tpar_details,financialYear,2023-2024,,2023-2024,
+business_info,tpar_details,industryCode,Information Technology,,2023-2024,
+business_info,tpar_details,contactPerson,Lisa Wong,,2023-2024,
+contractors,it_contractors,C001,TechSolutions Pty Ltd,85000.00,2023-2024,"{""abn"": ""11111111111"", ""address"": ""100 Tech Park"", ""suburb"": ""Sydney"", ""state"": ""NSW"", ""postcode"": ""2000"", ""gst_amount"": ""7727.27"", ""payment_type"": ""labour"", ""number_of_payments"": ""12""}"
+contractors,it_contractors,C002,CodeMaster Services,62000.00,2023-2024,"{""abn"": ""22222222222"", ""address"": ""200 Dev St"", ""suburb"": ""Sydney"", ""state"": ""NSW"", ""postcode"": ""2001"", ""gst_amount"": ""5636.36"", ""payment_type"": ""labour"", ""number_of_payments"": ""10""}"
+contractors,individual,C003,Freelance Developer,45000.00,2023-2024,"{""tfn"": ""123456789"", ""first_name"": ""John"", ""last_name"": ""Coder"", ""address"": ""15 Home Office"", ""suburb"": ""Parramatta"", ""state"": ""NSW"", ""postcode"": ""2150"", ""gst_amount"": ""0"", ""payment_type"": ""labour"", ""number_of_payments"": ""8""}"
+contractors,individual,C004,Software Consultant,38000.00,2023-2024,"{""abn"": ""33333333333"", ""first_name"": ""Sarah"", ""last_name"": ""Tech"", ""address"": ""22 Consult Ave"", ""suburb"": ""Chatswood"", ""state"": ""NSW"", ""postcode"": ""2067"", ""gst_amount"": ""3454.55"", ""payment_type"": ""labour"", ""number_of_payments"": ""7""}"
+contractors,individual,C005,Data Analyst,41000.00,2023-2024,"{""tfn"": ""987654321"", ""first_name"": ""Mike"", ""last_name"": ""Data"", ""address"": ""30 Analytics Rd"", ""suburb"": ""North Sydney"", ""state"": ""NSW"", ""postcode"": ""2060"", ""gst_amount"": ""0"", ""payment_type"": ""labour"", ""number_of_payments"": ""9""}"
+contractors,it_contractors,C006,Database Experts Pty Ltd,72000.00,2023-2024,"{""abn"": ""44444444444"", ""address"": ""50 SQL St"", ""suburb"": ""Sydney"", ""state"": ""NSW"", ""postcode"": ""2000"", ""gst_amount"": ""6545.45"", ""payment_type"": ""labour"", ""number_of_payments"": ""11""}"
+summary,declaration,declarationName,Lisa Wong,,2023-2024,
+summary,declaration,declarationTitle,Chief Financial Officer,,2023-2024,
+summary,period,periodStart,2023-07-01,,2023-2024,
+summary,period,periodEnd,2024-06-30,,2023-2024,
+

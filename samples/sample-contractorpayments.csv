@@ -1,0 +1,27 @@
+section,category,code,description,amount,period,other_data
+business_info,identity,abn,12345678901,,2023-2024,
+business_info,identity,name,BuildRight Construction Pty Ltd,,2023-2024,
+business_info,contact,email,accounts@buildright.com.au,,2023-2024,
+business_info,contact,phone,02 9876 5432,,2023-2024,
+business_info,contact,address,456 Construction Ave Sydney NSW 2000,,2023-2024,
+business_info,tpar_details,financialYear,2023-2024,,2023-2024,
+business_info,tpar_details,industryCode,Building and Construction,,2023-2024,
+business_info,tpar_details,contactPerson,John Smith,,2023-2024,
+business_info,tpar_details,contactPhone,02 9876 5432,,2023-2024,
+business_info,tpar_details,contactEmail,john.smith@buildright.com.au,,2023-2024,
+contractors,subcontractors,C001,ABC Plumbing Services,45000.00,2023-2024,"{""abn"": ""98765432101"", ""address"": ""12 Pipe St"", ""suburb"": ""Sydney"", ""state"": ""NSW"", ""postcode"": ""2000"", ""gst_amount"": ""4090.91"", ""payment_type"": ""labour"", ""number_of_payments"": ""12""}"
+contractors,subcontractors,C002,XYZ Electrical Contractors,38500.00,2023-2024,"{""abn"": ""87654321098"", ""address"": ""34 Wire Rd"", ""suburb"": ""Parramatta"", ""state"": ""NSW"", ""postcode"": ""2150"", ""gst_amount"": ""3500.00"", ""payment_type"": ""labour"", ""number_of_payments"": ""10""}"
+contractors,subcontractors,C003,Quality Carpentry Works,52000.00,2023-2024,"{""abn"": ""76543210987"", ""business_name"": ""Quality Carpentry Works"", ""address"": ""78 Wood Ave"", ""suburb"": ""Penrith"", ""state"": ""NSW"", ""postcode"": ""2750"", ""gst_amount"": ""4727.27"", ""payment_type"": ""labour"", ""number_of_payments"": ""15""}"
+contractors,subcontractors,C004,Premier Painting Solutions,28000.00,2023-2024,"{""abn"": ""65432109876"", ""address"": ""45 Brush St"", ""suburb"": ""Liverpool"", ""state"": ""NSW"", ""postcode"": ""2170"", ""gst_amount"": ""2545.45"", ""payment_type"": ""labour"", ""number_of_payments"": ""8""}"
+contractors,individual,C005,TileWorks Pro,31500.00,2023-2024,"{""abn"": ""54321098765"", ""first_name"": ""Michael"", ""last_name"": ""Chen"", ""address"": ""23 Ceramic Cres"", ""suburb"": ""Bankstown"", ""state"": ""NSW"", ""postcode"": ""2200"", ""gst_amount"": ""2863.64"", ""payment_type"": ""labour"", ""number_of_payments"": ""9""}"
+contractors,individual,C006,Roof Masters,42000.00,2023-2024,"{""abn"": ""43210987654"", ""first_name"": ""Sarah"", ""last_name"": ""Johnson"", ""address"": ""67 Shingle St"", ""suburb"": ""Campbelltown"", ""state"": ""NSW"", ""postcode"": ""2560"", ""gst_amount"": ""3818.18"", ""payment_type"": ""labour"", ""number_of_payments"": ""11""}"
+contractors,subcontractors,C007,Foundation Experts Pty Ltd,67500.00,2023-2024,"{""abn"": ""32109876543"", ""address"": ""89 Concrete Rd"", ""suburb"": ""Blacktown"", ""state"": ""NSW"", ""postcode"": ""2148"", ""gst_amount"": ""6136.36"", ""payment_type"": ""labour"", ""number_of_payments"": ""14""}"
+contractors,individual,C008,Precision Bricklaying,29000.00,2023-2024,"{""abn"": ""21098765432"", ""first_name"": ""David"", ""last_name"": ""Wilson"", ""address"": ""12 Mortar Lane"", ""suburb"": ""Ryde"", ""state"": ""NSW"", ""postcode"": ""2112"", ""gst_amount"": ""2636.36"", ""payment_type"": ""labour"", ""number_of_payments"": ""7""}"
+contractors,subcontractors,C009,Modern HVAC Solutions,48000.00,2023-2024,"{""abn"": ""19876543210"", ""address"": ""56 Climate Dr"", ""suburb"": ""Chatswood"", ""state"": ""NSW"", ""postcode"": ""2067"", ""gst_amount"": ""4363.64"", ""payment_type"": ""labour"", ""number_of_payments"": ""13""}"
+contractors,individual,C010,Steel Frame Specialists,39500.00,2023-2024,"{""abn"": ""98765432109"", ""first_name"": ""James"", ""last_name"": ""Anderson"", ""address"": ""34 Metal St"", ""suburb"": ""Hornsby"", ""state"": ""NSW"", ""postcode"": ""2077"", ""gst_amount"": ""3590.91"", ""payment_type"": ""labour"", ""number_of_payments"": ""10""}"
+summary,declaration,declarationName,John Smith,,2023-2024,
+summary,declaration,declarationTitle,Financial Controller,,2023-2024,
+summary,declaration,declarationDate,2024-08-15,,2023-2024,
+summary,period,periodStart,2023-07-01,,2023-2024,
+summary,period,periodEnd,2024-06-30,,2023-2024,
+

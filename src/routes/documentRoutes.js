@@ -28,7 +28,7 @@ router.post('/parse-csv', upload.single('csvFile'), async (req, res) => {
 
     // Get document type from query param
     const docType = req.query.type || req.body.type || 'bas';
-    const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow'];
+    const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments'];
 
     if (!validTypes.includes(docType)) {
       return res.status(400).json({ 
@@ -70,6 +70,10 @@ router.post('/parse-csv', upload.single('csvFile'), async (req, res) => {
     case 'cashflow':
       templateData = dataMapper.mapToCashFlow(hierarchicalData);
       documentName = 'Cash Flow Statement';
+      break;
+    case 'contractorpayments':
+      templateData = dataMapper.mapToContractorPayments(hierarchicalData);
+      documentName = 'Taxable Payments Annual Report (TPAR)';
       break;
     default:
       return res.status(400).json({ 
@@ -436,7 +440,7 @@ router.post('/generate/profitloss', upload.single('csvFile'), async (req, res) =
  */
 router.post('/generate/:type/pdf', upload.single('csvFile'), async (req, res) => {
   const docType = req.params.type;
-  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow'];
+  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments'];
 
   try {
     // Validate document type
@@ -491,6 +495,10 @@ router.post('/generate/:type/pdf', upload.single('csvFile'), async (req, res) =>
       templateData = dataMapper.mapToCashFlow(hierarchicalData);
       documentName = 'Cash Flow Statement';
       break;
+    case 'contractorpayments':
+      templateData = dataMapper.mapToContractorPayments(hierarchicalData);
+      documentName = 'Taxable Payments Annual Report (TPAR)';
+      break;
     }
 
     // Generate PDF
@@ -544,7 +552,7 @@ router.post('/generate/:type/pdf', upload.single('csvFile'), async (req, res) =>
  */
 router.post('/generate/:type/preview', upload.single('csvFile'), async (req, res) => {
   const docType = req.params.type;
-  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow'];
+  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments'];
 
   try {
     // Validate document type
@@ -586,6 +594,9 @@ router.post('/generate/:type/preview', upload.single('csvFile'), async (req, res
       break;
     case 'cashflow':
       templateData = dataMapper.mapToCashFlow(hierarchicalData);
+      break;
+    case 'contractorpayments':
+      templateData = dataMapper.mapToContractorPayments(hierarchicalData);
       break;
     }
 
@@ -630,8 +641,8 @@ router.post('/generate/batch', upload.single('csvFile'), async (req, res) => {
     const hierarchicalData = csvParser.parseCSV(req.file.buffer);
 
     // Determine which documents to generate (from request body or all)
-    const requestedTypes = req.body.types || ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow'];
-    const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow'];
+    const requestedTypes = req.body.types || ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments'];
+    const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments'];
     const types = requestedTypes.filter(t => validTypes.includes(t));
 
     if (types.length === 0) {
@@ -663,6 +674,9 @@ router.post('/generate/batch', upload.single('csvFile'), async (req, res) => {
         break;
       case 'cashflow':
         templateData = dataMapper.mapToCashFlow(hierarchicalData);
+        break;
+      case 'contractorpayments':
+        templateData = dataMapper.mapToContractorPayments(hierarchicalData);
         break;
       default:
         continue;

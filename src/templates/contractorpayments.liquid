@@ -1,0 +1,423 @@
+{% layout "_base.liquid" %}
+
+{% assign document_title = "Taxable Payments Annual Report (TPAR)" %}
+{% assign document_subtitle = "Report of Payments Made to Contractors" %}
+
+{% block additional_styles %}
+<style>
+  .tpar-table {
+    border: 2px solid #003366;
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .tpar-table th {
+    background-color: #003366;
+    color: white;
+    padding: 10px;
+    text-align: left;
+    font-size: 10pt;
+  }
+
+  .tpar-table td {
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+    font-size: 9pt;
+  }
+
+  .section-header {
+    background-color: #e6f2ff;
+    font-weight: bold;
+    color: #003366;
+    padding: 10px !important;
+  }
+
+  .business-info-box {
+    background-color: #f0f8ff;
+    padding: 20px;
+    margin-bottom: 30px;
+    border: 2px solid #003366;
+  }
+
+  .business-info-box h3 {
+    margin-top: 0;
+    color: #003366;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 10px;
+    margin-top: 15px;
+  }
+
+  .info-label {
+    font-weight: bold;
+    color: #003366;
+  }
+
+  .contractor-row:nth-child(even) {
+    background-color: #f9f9f9;
+  }
+
+  .contractor-row:hover {
+    background-color: #e6f2ff;
+  }
+
+  .total-row {
+    background-color: #d9e6f2;
+    font-weight: bold;
+    font-size: 11pt;
+    border-top: 2px solid #003366;
+  }
+
+  .amount-column {
+    text-align: right;
+    font-family: 'Courier New', monospace;
+  }
+
+  .abn-column {
+    font-family: 'Courier New', monospace;
+    font-size: 8pt;
+  }
+
+  .instructions {
+    background-color: #f9f9f9;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-left: 4px solid #ffb84d;
+    font-size: 10pt;
+  }
+
+  .warning-box {
+    background-color: #fff3cd;
+    border: 1px solid #ffc107;
+    padding: 15px;
+    margin-top: 30px;
+  }
+
+  .summary-box {
+    margin-top: 30px;
+    background-color: #f0f8ff;
+    padding: 20px;
+    border: 2px solid #003366;
+  }
+
+  .summary-box h3 {
+    margin-bottom: 15px;
+    color: #003366;
+  }
+
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 15px;
+  }
+
+  .stat-box {
+    padding: 15px;
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+  }
+
+  .stat-label {
+    font-size: 9pt;
+    color: #666;
+    margin-bottom: 5px;
+  }
+
+  .stat-value {
+    font-size: 16pt;
+    font-weight: bold;
+    color: #003366;
+  }
+
+  .declaration-box {
+    margin-top: 30px;
+    padding: 20px;
+    border: 2px solid #003366;
+    background-color: #f9f9f9;
+  }
+
+  .declaration-box h3 {
+    color: #003366;
+    margin-top: 0;
+  }
+
+  .signature-line {
+    margin-top: 30px;
+    border-bottom: 2px solid #003366;
+    padding-bottom: 5px;
+  }
+
+  .page-break {
+    page-break-after: always;
+  }
+
+  @media print {
+    .page-break {
+      page-break-after: always;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Instructions -->
+<div class="instructions">
+  <strong>⚠ Important Notice:</strong> This Taxable Payments Annual Report (TPAR) must be lodged with the ATO by 28 August 
+  following the end of the financial year. This report is required for businesses in specified industries 
+  (building and construction, cleaning, courier, road freight, information technology, security, investigation, or surveillance services). 
+  Ensure all contractor details and payment amounts are accurate before lodgment.
+</div>
+
+<!-- Business Information -->
+<div class="business-info-box">
+  <h3>Payer Details</h3>
+  <div class="info-grid">
+    <div class="info-label">ABN:</div>
+    <div>{{ businessInfo.abn }}</div>
+    
+    <div class="info-label">Business Name:</div>
+    <div>{{ businessInfo.name }}</div>
+    
+    <div class="info-label">Financial Year:</div>
+    <div>{{ businessInfo.financialYear | default: "2023-2024" }}</div>
+    
+    <div class="info-label">Industry Code:</div>
+    <div>{{ businessInfo.industryCode | default: "Not specified" }}</div>
+    
+    <div class="info-label">Contact Person:</div>
+    <div>{{ businessInfo.contactPerson | default: "Not specified" }}</div>
+    
+    <div class="info-label">Contact Phone:</div>
+    <div>{{ businessInfo.contactPhone | default: businessInfo.phone }}</div>
+    
+    <div class="info-label">Contact Email:</div>
+    <div>{{ businessInfo.contactEmail | default: businessInfo.email }}</div>
+    
+    <div class="info-label">Address:</div>
+    <div>{{ businessInfo.address }}</div>
+  </div>
+</div>
+
+<!-- Summary Statistics -->
+<div class="summary-box">
+  <h3>Report Summary</h3>
+  <div class="summary-stats">
+    <div class="stat-box">
+      <div class="stat-label">Total Contractors</div>
+      <div class="stat-value">{{ totals.totalContractors }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Total Payment Transactions</div>
+      <div class="stat-value">{{ totals.totalPaymentTransactions }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Total Gross Payments</div>
+      <div class="stat-value">{{ totals.totalGrossPayments | currency }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Total GST Included</div>
+      <div class="stat-value">{{ totals.totalGSTAmounts | currency }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Contractor Payments Table -->
+<h2>Contractor Payment Details</h2>
+
+{% if contractors.size > 0 %}
+<table class="tpar-table">
+  <thead>
+    <tr>
+      <th style="width: 30px;">#</th>
+      <th style="width: 200px;">Contractor Name / Business Name</th>
+      <th style="width: 100px;">ABN / TFN</th>
+      <th style="width: 150px;">Address</th>
+      <th style="width: 80px; text-align: right;">Gross Payment</th>
+      <th style="width: 70px; text-align: right;">GST</th>
+      <th style="width: 80px; text-align: right;">Total (inc GST)</th>
+      <th style="width: 50px; text-align: center;">No. of Payments</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for contractor in contractors %}
+    <tr class="contractor-row">
+      <td>{{ forloop.index }}</td>
+      <td>
+        <strong>{{ contractor.businessName }}</strong>
+        {% if contractor.firstName != "" or contractor.lastName != "" %}
+          <br><small>{{ contractor.firstName }} {{ contractor.lastName }}</small>
+        {% endif %}
+      </td>
+      <td class="abn-column">
+        {% if contractor.hasABN %}
+          <strong>ABN:</strong><br>{{ contractor.abn }}
+        {% elsif contractor.hasTFN %}
+          <strong>TFN:</strong><br>{{ contractor.tfn }}
+        {% else %}
+          <span style="color: #c00;">⚠ Missing</span>
+        {% endif %}
+      </td>
+      <td style="font-size: 8pt;">
+        {% if contractor.address != "" %}
+          {{ contractor.address }}<br>
+          {{ contractor.suburb }} {{ contractor.state }} {{ contractor.postcode }}
+        {% else %}
+          <span style="color: #999;">Not provided</span>
+        {% endif %}
+      </td>
+      <td class="amount-column">{{ contractor.grossPayment | currency }}</td>
+      <td class="amount-column">{{ contractor.gstAmount | currency }}</td>
+      <td class="amount-column"><strong>{{ contractor.totalPaymentGST | currency }}</strong></td>
+      <td style="text-align: center;">{{ contractor.numberOfPayments }}</td>
+    </tr>
+    {% endfor %}
+    
+    <!-- Total Row -->
+    <tr class="total-row">
+      <td colspan="4" style="text-align: right; padding-right: 10px;">TOTAL:</td>
+      <td class="amount-column">{{ totals.totalGrossPayments | currency }}</td>
+      <td class="amount-column">{{ totals.totalGSTAmounts | currency }}</td>
+      <td class="amount-column">{{ totals.totalPaymentsIncGST | currency }}</td>
+      <td style="text-align: center;">{{ totals.totalPaymentTransactions }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- Verification Statistics -->
+<div class="summary-box" style="margin-top: 20px;">
+  <h3>Data Verification Summary</h3>
+  <div class="info-grid">
+    <div class="info-label">Contractors with ABN:</div>
+    <div>{{ totals.contractorsWithABN }} of {{ totals.totalContractors }}</div>
+    
+    <div class="info-label">Contractors with TFN:</div>
+    <div>{{ totals.contractorsWithTFN }} of {{ totals.totalContractors }}</div>
+    
+    {% assign missing = totals.totalContractors | minus: totals.contractorsWithABN | minus: totals.contractorsWithTFN %}
+    <div class="info-label">Missing ID Numbers:</div>
+    <div {% if missing > 0 %}style="color: #c00; font-weight: bold;"{% endif %}>
+      {{ missing }}
+      {% if missing > 0 %}
+        ⚠ Action Required
+      {% else %}
+        ✓ All contractors have valid ID
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% else %}
+<div class="warning-box">
+  <strong>⚠ No Contractor Data:</strong> No contractor payment data was found in the provided CSV file. 
+  Please ensure the CSV contains contractor payment records in the correct format.
+</div>
+{% endif %}
+
+<!-- Page break before declaration -->
+<div class="page-break"></div>
+
+<!-- Declaration Section -->
+<div class="declaration-box">
+  <h3>Declaration</h3>
+  
+  <p style="margin-bottom: 20px;">
+    I declare that the information provided in this Taxable Payments Annual Report is true and correct, 
+    and I am authorized to make this declaration on behalf of {{ businessInfo.name }}.
+  </p>
+  
+  <p style="margin-bottom: 20px;">
+    I understand that:
+  </p>
+  <ul>
+    <li>This report must be lodged with the ATO by 28 August following the end of the financial year</li>
+    <li>Giving false or misleading information is a serious offense</li>
+    <li>The ATO may verify the information provided in this report</li>
+    <li>Penalties may apply for late lodgment or incorrect information</li>
+  </ul>
+  
+  <div style="margin-top: 40px;">
+    <div class="info-grid">
+      {% if summary.declarationName and summary.declarationName != "" %}
+        <div class="info-label">Name:</div>
+        <div>{{ summary.declarationName }}</div>
+      {% else %}
+        <div class="info-label">Name:</div>
+        <div class="signature-line" style="min-height: 30px;"></div>
+      {% endif %}
+      
+      {% if summary.declarationTitle and summary.declarationTitle != "" %}
+        <div class="info-label">Title/Position:</div>
+        <div>{{ summary.declarationTitle }}</div>
+      {% else %}
+        <div class="info-label">Title/Position:</div>
+        <div class="signature-line" style="min-height: 30px;"></div>
+      {% endif %}
+      
+      <div class="info-label">Date:</div>
+      <div>{{ summary.declarationDate | default: generatedDate | date: "%d/%m/%Y" }}</div>
+      
+      <div class="info-label">Signature:</div>
+      <div class="signature-line" style="min-height: 50px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Important Notes -->
+<div style="margin-top: 30px; padding: 20px; background-color: #f9f9f9; border-left: 4px solid #003366;">
+  <h3 style="color: #003366; margin-top: 0;">Important Notes</h3>
+  
+  <h4 style="color: #003366;">Who Must Lodge TPAR:</h4>
+  <p>Businesses in the following industries must lodge TPAR if they pay contractors:</p>
+  <ul>
+    <li>Building and construction services</li>
+    <li>Cleaning services</li>
+    <li>Courier or road freight services</li>
+    <li>Information technology (IT) services</li>
+    <li>Security, investigation or surveillance services</li>
+  </ul>
+  
+  <h4 style="color: #003366;">What to Report:</h4>
+  <ul>
+    <li>Payments to contractors for services (not for materials only)</li>
+    <li>Include payments made directly and through third parties</li>
+    <li>Report gross amounts (including GST where applicable)</li>
+    <li>Include both ABN and non-ABN contractors</li>
+  </ul>
+  
+  <h4 style="color: #003366;">Lodgment:</h4>
+  <ul>
+    <li>Due date: 28 August following the end of the financial year</li>
+    <li>Lodge online through ATO Business Portal or via a registered tax agent</li>
+    <li>Penalties may apply for late lodgment</li>
+  </ul>
+  
+  <h4 style="color: #003366;">Record Keeping:</h4>
+  <ul>
+    <li>Keep all records supporting this report for 5 years</li>
+    <li>Retain contractor details, invoices, and payment records</li>
+    <li>Ensure contractor ABN/TFN records are up to date</li>
+  </ul>
+</div>
+
+<!-- Warning -->
+<div class="warning-box">
+  <strong>⚠ DRAFT DOCUMENT:</strong> This report is marked as DRAFT and must be reviewed and approved 
+  by a qualified tax professional before lodgment with the ATO. Ensure all contractor details and payment 
+  amounts are verified against your accounting records. Penalties may apply for incorrect or late lodgment.
+</div>
+
+<!-- Report Generation Info -->
+<div style="margin-top: 20px; padding: 15px; background-color: #f9f9f9; font-size: 8pt; color: #666;">
+  <strong>Report Generated:</strong> {{ generatedDate | date: "%d/%m/%Y at %H:%M" }}<br>
+  <strong>Document Type:</strong> {{ documentType }}<br>
+  <strong>Total Pages:</strong> This report may span multiple pages depending on the number of contractors
+</div>
+
+{% endblock %}
+

@@ -96,6 +96,13 @@ module.exports = {
       template: 'cashflow.liquid',
       sections: ['operating', 'investing', 'financing', 'cash'],
       methods: ['direct', 'indirect']
+    },
+    contractorpayments: {
+      name: 'Taxable Payments Annual Report (TPAR)',
+      template: 'contractorpayments.liquid',
+      sections: ['business_info', 'contractors'],
+      paymentTypes: ['labour', 'materials', 'other'],
+      industries: ['building_construction', 'cleaning', 'courier', 'road_freight', 'information_technology', 'security_investigation_surveillance']
     }
   },
 

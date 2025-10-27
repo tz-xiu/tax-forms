@@ -1,0 +1,17 @@
+section,category,code,description,amount,period,other_data
+business_info,identity,abn,98765432101,,2023-2024,
+business_info,identity,name,Small Builders Co,,2023-2024,
+business_info,contact,email,info@smallbuilders.com.au,,2023-2024,
+business_info,contact,phone,02 1111 2222,,2023-2024,
+business_info,contact,address,10 Small St Sydney NSW 2000,,2023-2024,
+business_info,tpar_details,financialYear,2023-2024,,2023-2024,
+business_info,tpar_details,industryCode,Building and Construction,,2023-2024,
+business_info,tpar_details,contactPerson,Mary Brown,,2023-2024,
+contractors,subcontractors,C001,Local Plumber,12000.00,2023-2024,"{""abn"": ""11223344556"", ""address"": ""5 Trade Ave"", ""suburb"": ""Sydney"", ""state"": ""NSW"", ""postcode"": ""2000"", ""gst_amount"": ""1090.91"", ""payment_type"": ""labour"", ""number_of_payments"": ""3""}"
+contractors,subcontractors,C002,Quick Electrician,8500.00,2023-2024,"{""abn"": ""22334455667"", ""address"": ""8 Spark Rd"", ""suburb"": ""Sydney"", ""state"": ""NSW"", ""postcode"": ""2001"", ""gst_amount"": ""772.73"", ""payment_type"": ""labour"", ""number_of_payments"": ""2""}"
+contractors,individual,C003,Handy Carpenter,15000.00,2023-2024,"{""abn"": ""33445566778"", ""first_name"": ""Tom"", ""last_name"": ""Builder"", ""address"": ""12 Wood St"", ""suburb"": ""Sydney"", ""state"": ""NSW"", ""postcode"": ""2000"", ""gst_amount"": ""1363.64"", ""payment_type"": ""labour"", ""number_of_payments"": ""4""}"
+summary,declaration,declarationName,Mary Brown,,2023-2024,
+summary,declaration,declarationTitle,Owner,,2023-2024,
+summary,period,periodStart,2023-07-01,,2023-2024,
+summary,period,periodEnd,2024-06-30,,2023-2024,
+

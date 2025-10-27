@@ -62,6 +62,15 @@ class TemplateService {
   }
 
   /**
+   * Render Contractor Payments (TPAR) template
+   * @param {Object} data - TPAR data from dataMapper
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderContractorPayments(data) {
+    return await templateEngine.render('contractorpayments', data);
+  }
+
+  /**
    * Add watermark to HTML content
    * @param {string} html - Original HTML
    * @param {string} watermarkText - Watermark text (default: DRAFT)
@@ -143,6 +152,9 @@ class TemplateService {
     case 'cashflow':
       html = await this.renderCashFlow(data);
       break;
+    case 'contractorpayments':
+      html = await this.renderContractorPayments(data);
+      break;
     default:
       throw new Error(`Unknown document type: ${documentType}`);
     }
@@ -161,7 +173,7 @@ class TemplateService {
    * @returns {boolean} True if template exists
    */
   hasTemplate(documentType) {
-    const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow'];
+    const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments'];
     return validTypes.includes(documentType);
   }
 

@@ -1020,6 +1020,196 @@ class DataMapper {
       closing: this.extractFieldAmount(cashSection, 'closing', 'CASH_CLOSE')
     };
   }
+
+  /**
+   * Map CSV data to Contractor Payments (TPAR) template
+   * @param {Object} hierarchicalData - Parsed CSV data
+   * @returns {Object} TPAR-specific data structure
+   */
+  mapToContractorPayments(hierarchicalData) {
+    const businessInfo = this.extractTPARBusinessInfo(hierarchicalData);
+    const contractors = this.extractContractors(hierarchicalData);
+    const totals = this.calculateTPARTotals(contractors);
+    const summary = this.extractTPARSummary(hierarchicalData);
+
+    return {
+      businessInfo,
+      contractors,
+      totals,
+      summary,
+      generatedDate: new Date().toISOString(),
+      documentType: 'Taxable Payments Annual Report (TPAR)'
+    };
+  }
+
+  /**
+   * Extract business info for TPAR
+   * @param {Object} data - Hierarchical data
+   * @returns {Object} Business information
+   */
+  extractTPARBusinessInfo(data) {
+    const info = this.extractClientInfo(data);
+    const businessSection = data.business_info || data.client_info || data.client || {};
+    
+    // Extract additional TPAR-specific fields
+    if (businessSection.tpar_details || businessSection.details) {
+      const details = businessSection.tpar_details || businessSection.details;
+      info.financialYear = this.extractFieldValue(details, 'financialYear');
+      info.industryCode = this.extractFieldValue(details, 'industryCode');
+      info.contactPerson = this.extractFieldValue(details, 'contactPerson');
+      info.contactPhone = this.extractFieldValue(details, 'contactPhone') || info.phone;
+      info.contactEmail = this.extractFieldValue(details, 'contactEmail') || info.email;
+    }
+    
+    return info;
+  }
+
+  /**
+   * Extract field value from data (handles both nested and direct values)
+   * @param {Object} data - Data object
+   * @param {string} key - Key name
+   * @returns {string} Extracted value
+   */
+  extractFieldValue(data, key) {
+    if (!data || !data[key]) return '';
+    
+    // Check if it's a nested object with description
+    if (typeof data[key] === 'object' && data[key].description !== undefined) {
+      return data[key].description;
+    }
+    
+    // Return direct value
+    return data[key] || '';
+  }
+
+  /**
+   * Extract contractor payment details
+   * @param {Object} data - Hierarchical data
+   * @returns {Array} Array of contractor objects
+   */
+  extractContractors(data) {
+    const contractors = [];
+    const contractorsSection = data.contractors || data.payees;
+
+    if (!contractorsSection) {
+      return contractors;
+    }
+
+    // Iterate through contractor records
+    for (const category in contractorsSection) {
+      const categoryData = contractorsSection[category];
+
+      if (typeof categoryData === 'object') {
+        for (const code in categoryData) {
+          const contractor = categoryData[code];
+          if (contractor && typeof contractor === 'object') {
+            contractors.push(this.processContractor(code, contractor, category));
+          }
+        }
+      }
+    }
+
+    return contractors;
+  }
+
+  /**
+   * Process individual contractor data
+   * @param {string} code - Contractor code
+   * @param {Object} contractor - Contractor data
+   * @param {string} category - Contractor category
+   * @returns {Object} Processed contractor
+   */
+  processContractor(code, contractor, category) {
+    const otherData = contractor.other_data || {};
+    
+    // Extract payment amounts
+    const grossPayment = parseFloat(contractor.amount) || 0;
+    const gstAmount = parseFloat(otherData.gst_amount) || 0;
+    
+    // Parse ABN/TFN (remove spaces and validate format)
+    const abn = (otherData.abn || '').toString().replace(/\s/g, '');
+    const tfn = (otherData.tfn || '').toString().replace(/\s/g, '');
+    
+    return {
+      code,
+      category,
+      abn: abn || 'N/A',
+      tfn: tfn || 'N/A',
+      hasABN: abn.length === 11,
+      hasTFN: tfn.length === 9,
+      businessName: contractor.description || otherData.business_name || 'Unnamed Contractor',
+      firstName: otherData.first_name || '',
+      lastName: otherData.last_name || '',
+      address: otherData.address || '',
+      suburb: otherData.suburb || '',
+      state: otherData.state || '',
+      postcode: otherData.postcode || '',
+      grossPayment: Math.round(grossPayment * 100) / 100,
+      gstAmount: Math.round(gstAmount * 100) / 100,
+      totalPaymentGST: Math.round((grossPayment + gstAmount) * 100) / 100,
+      paymentType: otherData.payment_type || 'labour',
+      numberOfPayments: parseInt(otherData.number_of_payments) || 1
+    };
+  }
+
+  /**
+   * Calculate TPAR totals
+   * @param {Array} contractors - Array of contractors
+   * @returns {Object} Totals
+   */
+  calculateTPARTotals(contractors) {
+    const totals = {
+      totalContractors: contractors.length,
+      totalGrossPayments: 0,
+      totalGSTAmounts: 0,
+      totalPaymentsIncGST: 0,
+      contractorsWithABN: 0,
+      contractorsWithTFN: 0,
+      totalPaymentTransactions: 0
+    };
+
+    for (const contractor of contractors) {
+      totals.totalGrossPayments += contractor.grossPayment;
+      totals.totalGSTAmounts += contractor.gstAmount;
+      totals.totalPaymentsIncGST += contractor.totalPaymentGST;
+      totals.totalPaymentTransactions += contractor.numberOfPayments;
+      
+      if (contractor.hasABN) {
+        totals.contractorsWithABN++;
+      }
+      if (contractor.hasTFN) {
+        totals.contractorsWithTFN++;
+      }
+    }
+
+    // Round to 2 decimal places
+    totals.totalGrossPayments = Math.round(totals.totalGrossPayments * 100) / 100;
+    totals.totalGSTAmounts = Math.round(totals.totalGSTAmounts * 100) / 100;
+    totals.totalPaymentsIncGST = Math.round(totals.totalPaymentsIncGST * 100) / 100;
+
+    return totals;
+  }
+
+  /**
+   * Extract TPAR summary information
+   * @param {Object} data - Hierarchical data
+   * @returns {Object} Summary information
+   */
+  extractTPARSummary(data) {
+    const summarySection = data.summary || {};
+    
+    // Extract period info
+    const periodSection = summarySection.period || {};
+    const declarationSection = summarySection.declaration || {};
+    
+    return {
+      reportingPeriodStart: this.extractFieldValue(periodSection, 'periodStart'),
+      reportingPeriodEnd: this.extractFieldValue(periodSection, 'periodEnd'),
+      declarationName: this.extractFieldValue(declarationSection, 'declarationName'),
+      declarationTitle: this.extractFieldValue(declarationSection, 'declarationTitle'),
+      declarationDate: this.extractFieldValue(declarationSection, 'declarationDate') || new Date().toISOString().split('T')[0]
+    };
+  }
 }
 
 module.exports = new DataMapper();
