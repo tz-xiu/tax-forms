@@ -103,15 +103,17 @@ class DataMapper {
   mapToDepreciation(hierarchicalData) {
     const clientInfo = this.extractClientInfo(hierarchicalData);
     const assets = this.extractAssets(hierarchicalData);
+    const categories = this.groupAssetsByCategory(assets);
     const totals = this.calculateDepreciationTotals(assets);
 
     return {
       clientInfo,
       assets,
+      categories: categories.length > 0 ? categories : null,
       totals,
       generatedDate: new Date().toISOString(),
       documentType: 'Depreciation Schedule',
-      financialYear: this.extractPeriod(hierarchicalData)
+      period: this.extractPeriod(hierarchicalData)
     };
   }
 
@@ -158,22 +160,22 @@ class DataMapper {
    */
   processAsset(code, asset, category) {
     const otherData = asset.other_data || {};
-    const costBase = asset.amount || 0;
-    const effectiveLife = otherData.effective_life || 5;
-    const purchaseDate = otherData.purchase_date || new Date().toISOString().split('T')[0];
+    const cost = asset.amount || 0;
+    const effective_life = otherData.effective_life || 5;
+    const purchase_date = otherData.purchase_date || new Date().toISOString().split('T')[0];
 
     // Calculate depreciation (straight-line method)
-    const annualDepreciation = costBase / effectiveLife;
+    const annualDepreciation = cost / effective_life;
     const accumulatedDepreciation = otherData.accumulated_depreciation || 0;
-    const writtenDownValue = costBase - accumulatedDepreciation;
+    const writtenDownValue = cost - accumulatedDepreciation;
 
     return {
       code,
       description: asset.description || 'Unnamed Asset',
       category,
-      purchaseDate,
-      costBase: Math.round(costBase * 100) / 100,
-      effectiveLife,
+      purchase_date,
+      cost: Math.round(cost * 100) / 100,
+      effective_life,
       annualDepreciation: Math.round(annualDepreciation * 100) / 100,
       accumulatedDepreciation: Math.round(accumulatedDepreciation * 100) / 100,
       writtenDownValue: Math.round(writtenDownValue * 100) / 100,
@@ -189,26 +191,53 @@ class DataMapper {
   calculateDepreciationTotals(assets) {
     const totals = {
       totalAssets: assets.length,
-      totalCostBase: 0,
+      totalCost: 0,
       totalAnnualDepreciation: 0,
+      totalMonthlyDepreciation: 0,
       totalAccumulatedDepreciation: 0,
       totalWrittenDownValue: 0
     };
 
     for (const asset of assets) {
-      totals.totalCostBase += asset.costBase;
+      totals.totalCost += asset.cost;
       totals.totalAnnualDepreciation += asset.annualDepreciation;
       totals.totalAccumulatedDepreciation += asset.accumulatedDepreciation;
       totals.totalWrittenDownValue += asset.writtenDownValue;
     }
 
+    // Calculate monthly depreciation
+    totals.totalMonthlyDepreciation = totals.totalAnnualDepreciation / 12;
+
     // Round to 2 decimal places
-    totals.totalCostBase = Math.round(totals.totalCostBase * 100) / 100;
+    totals.totalCost = Math.round(totals.totalCost * 100) / 100;
     totals.totalAnnualDepreciation = Math.round(totals.totalAnnualDepreciation * 100) / 100;
+    totals.totalMonthlyDepreciation = Math.round(totals.totalMonthlyDepreciation * 100) / 100;
     totals.totalAccumulatedDepreciation = Math.round(totals.totalAccumulatedDepreciation * 100) / 100;
     totals.totalWrittenDownValue = Math.round(totals.totalWrittenDownValue * 100) / 100;
 
     return totals;
+  }
+
+  /**
+   * Group assets by category
+   * @param {Array} assets - Array of assets
+   * @returns {Array} Array of category objects with assets
+   */
+  groupAssetsByCategory(assets) {
+    const categoryMap = {};
+
+    assets.forEach(asset => {
+      const category = asset.category || 'Uncategorized';
+      if (!categoryMap[category]) {
+        categoryMap[category] = {
+          name: category,
+          assets: []
+        };
+      }
+      categoryMap[category].assets.push(asset);
+    });
+
+    return Object.values(categoryMap);
   }
 
   /**

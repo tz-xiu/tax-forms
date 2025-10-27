@@ -1,0 +1,50 @@
+{
+  "clientInfo": {
+    "name": "Tech Solutions Pty Ltd",
+    "abn": "98765432109",
+    "period": "2024 Financial Year"
+  },
+  "assets": [
+    {
+      "code": "COMP-001",
+      "description": "Dell Desktop Computer",
+      "cost": 2500.00,
+      "purchase_date": "2024-01-15",
+      "effective_life": 4,
+      "category": "Computer Equipment"
+    },
+    {
+      "code": "COMP-002",
+      "description": "MacBook Pro Laptop",
+      "cost": 3500.00,
+      "purchase_date": "2024-02-20",
+      "effective_life": 4,
+      "category": "Computer Equipment"
+    },
+    {
+      "code": "FURN-001",
+      "description": "Office Desk",
+      "cost": 1200.00,
+      "purchase_date": "2023-07-01",
+      "effective_life": 10,
+      "category": "Office Furniture"
+    },
+    {
+      "code": "FURN-002",
+      "description": "Ergonomic Office Chair",
+      "cost": 800.00,
+      "purchase_date": "2023-07-01",
+      "effective_life": 10,
+      "category": "Office Furniture"
+    },
+    {
+      "code": "VEH-001",
+      "description": "Toyota Camry Company Vehicle",
+      "cost": 35000.00,
+      "purchase_date": "2023-03-15",
+      "effective_life": 8,
+      "category": "Motor Vehicles"
+    }
+  ]
+}
+

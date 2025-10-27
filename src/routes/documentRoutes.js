@@ -259,6 +259,82 @@ router.post('/generate/bas', upload.single('csvFile'), async (req, res) => {
   }
 });
 
+/**
+ * POST /api/generate/depreciation
+ * Generate Depreciation Schedule HTML from CSV data
+ */
+router.post('/generate/depreciation', upload.single('csvFile'), async (req, res) => {
+  try {
+    // Validate file exists
+    if (!req.file) {
+      return res.status(400).json({ 
+        error: 'FileUploadError',
+        message: 'No file uploaded. Please select a CSV file.' 
+      });
+    }
+
+    console.log(`Generating Depreciation Schedule from CSV: ${req.file.originalname} (${req.file.size} bytes)`);
+
+    // Parse CSV from buffer
+    const hierarchicalData = csvParser.parseCSV(req.file.buffer);
+    
+    // Map to Depreciation format
+    const depreciationData = dataMapper.mapToDepreciation(hierarchicalData);
+    
+    // Validate depreciation data
+    if (!depreciationData.assets || depreciationData.assets.length === 0) {
+      return res.status(400).json({
+        error: 'ValidationError',
+        message: 'No assets found in CSV data',
+        hint: 'Ensure CSV contains assets section with proper structure'
+      });
+    }
+
+    // Generate HTML from template
+    const templateService = require('../services/templateService');
+    const html = await templateService.generateDocument('depreciation', depreciationData, true);
+    
+    console.log(`Depreciation Schedule generated successfully (${depreciationData.assets.length} assets)`);
+
+    // Return HTML and asset summary
+    res.json({
+      success: true,
+      message: 'Depreciation Schedule generated successfully',
+      html: html,
+      summary: {
+        totalAssets: depreciationData.totals.totalAssets,
+        totalCost: depreciationData.totals.totalCost,
+        totalAnnualDepreciation: depreciationData.totals.totalAnnualDepreciation,
+        totalMonthlyDepreciation: depreciationData.totals.totalMonthlyDepreciation
+      },
+      metadata: {
+        filename: req.file.originalname,
+        size: req.file.size,
+        clientName: depreciationData.clientInfo.name,
+        period: depreciationData.period,
+        generatedAt: new Date().toISOString()
+      }
+    });
+
+  } catch (error) {
+    console.error('Depreciation generation error:', error);
+    
+    // Handle custom errors
+    if (error.name === 'CSVParseError' || 
+        error.name === 'DataValidationError' || 
+        error.name === 'FileUploadError') {
+      return res.status(error.statusCode || 400).json(error.toJSON());
+    }
+
+    // Handle generic errors
+    res.status(500).json({ 
+      error: 'InternalServerError',
+      message: 'Failed to generate Depreciation Schedule', 
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+});
+
 // Apply multer error handler
 router.use(handleMulterError);
 

@@ -292,8 +292,8 @@ describe('Data Mapper Service', () => {
       expect(result.assets).toHaveLength(1);
       expect(result.assets[0].code).toBe('asset001');
       expect(result.assets[0].description).toBe('Computer');
-      expect(result.assets[0].costBase).toBe(2500);
-      expect(result.assets[0].effectiveLife).toBe(4);
+      expect(result.assets[0].cost).toBe(2500);
+      expect(result.assets[0].effective_life).toBe(4);
     });
 
     test('should calculate depreciation correctly', () => {
@@ -309,7 +309,7 @@ describe('Data Mapper Service', () => {
       const result = dataMapper.mapToDepreciation(sampleHierarchicalData);
 
       expect(result.totals.totalAssets).toBe(1);
-      expect(result.totals.totalCostBase).toBe(2500);
+      expect(result.totals.totalCost).toBe(2500);
       expect(result.totals.totalAnnualDepreciation).toBe(625);
     });
   });
@@ -428,8 +428,8 @@ describe('Integration Tests', () => {
 
     expect(mapped.clientInfo.abn).toBe('12345678901');
     expect(mapped.assets).toHaveLength(1);
-    expect(mapped.assets[0].costBase).toBe(2500);
-    expect(mapped.totals.totalCostBase).toBe(2500);
+    expect(mapped.assets[0].cost).toBe(2500);
+    expect(mapped.totals.totalCost).toBe(2500);
   });
 });
 

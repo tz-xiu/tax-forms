@@ -202,6 +202,27 @@ Generate Business Activity Statement HTML from CSV data
 }
 ```
 
+### POST /api/generate/depreciation
+Generate Depreciation Schedule HTML from CSV data
+
+**Parameters:**
+- `csvFile` (file): CSV file containing asset depreciation data
+
+**Response:**
+```json
+{
+  "success": true,
+  "message": "Depreciation Schedule generated successfully",
+  "html": "...",
+  "summary": {
+    "totalAssets": 5,
+    "totalCost": 43000.00,
+    "totalAnnualDepreciation": 6075.00,
+    "totalMonthlyDepreciation": 506.25
+  }
+}
+```
+
 ### POST /api/generate/:type/pdf (Coming Soon)
 Generate PDF for specified document type (bas, depreciation, profitloss)
 
@@ -301,10 +322,10 @@ For issues, questions, or contributions:
 - CSV parser implementation
 - Template engine integration
 
-### Phase 2: Document Templates
-- BAS template implementation
-- Depreciation schedule template
-- Profit & Loss template
+### Phase 2: Document Templates ⏳
+- ✅ BAS template implementation
+- ✅ Depreciation schedule template
+- 🔄 Profit & Loss template
 
 ### Phase 3: PDF & Interface
 - PDF generation service
