@@ -15,7 +15,7 @@ class DataMapper {
   mapToBAS(hierarchicalData) {
     const clientInfo = this.extractClientInfo(hierarchicalData);
     
-    // Extract GST data (G codes)
+    // Extract GST data (G codes) - simplified structure with direct numeric values
     const gstData = {};
     const gstCodes = config.documentTypes.bas.gstCodes;
     
@@ -24,20 +24,12 @@ class DataMapper {
       let value = this.findGSTCode(hierarchicalData, code);
       
       if (value) {
-        gstData[code] = {
-          description: value.description || '',
-          amount: value.amount || 0
-        };
+        // Store direct numeric amount (not nested object)
+        gstData[code] = parseFloat(value.amount) || 0;
       } else {
-        gstData[code] = {
-          description: '',
-          amount: 0
-        };
+        gstData[code] = 0;
       }
     }
-
-    // Calculate derived values (1A-1F)
-    const calculatedValues = this.calculateBASFields(gstData);
 
     // Extract period information
     const period = this.extractPeriod(hierarchicalData);
@@ -45,7 +37,6 @@ class DataMapper {
     return {
       clientInfo,
       gstData,
-      calculatedValues,
       period,
       generatedDate: new Date().toISOString(),
       documentType: 'BAS'

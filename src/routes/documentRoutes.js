@@ -179,6 +179,86 @@ router.post('/validate-csv', upload.single('csvFile'), async (req, res) => {
   }
 });
 
+/**
+ * POST /api/generate/bas
+ * Generate BAS HTML from CSV data
+ */
+router.post('/generate/bas', upload.single('csvFile'), async (req, res) => {
+  try {
+    // Validate file exists
+    if (!req.file) {
+      return res.status(400).json({ 
+        error: 'FileUploadError',
+        message: 'No file uploaded. Please select a CSV file.' 
+      });
+    }
+
+    console.log(`Generating BAS from CSV: ${req.file.originalname} (${req.file.size} bytes)`);
+
+    // Parse CSV from buffer
+    const hierarchicalData = csvParser.parseCSV(req.file.buffer);
+    
+    // Map to BAS format
+    const basData = dataMapper.mapToBAS(hierarchicalData);
+    
+    // Validate BAS data
+    const basValidator = require('../utils/basValidator');
+    const validation = basValidator.validateBASData(basData);
+    
+    if (!validation.isValid) {
+      return res.status(400).json({
+        error: 'ValidationError',
+        message: 'BAS data validation failed',
+        errors: validation.errors,
+        warnings: validation.warnings
+      });
+    }
+
+    // Generate HTML from template
+    const templateService = require('../services/templateService');
+    const html = await templateService.generateDocument('bas', basData, true);
+    
+    console.log('BAS generated successfully');
+
+    // Return HTML and validation results
+    res.json({
+      success: true,
+      message: 'BAS generated successfully',
+      html: html,
+      validation: {
+        isValid: validation.isValid,
+        hasWarnings: validation.hasWarnings,
+        warnings: validation.warnings,
+        calculations: validation.calculations
+      },
+      metadata: {
+        filename: req.file.originalname,
+        size: req.file.size,
+        clientName: basData.clientInfo.name,
+        period: basData.period,
+        generatedAt: new Date().toISOString()
+      }
+    });
+
+  } catch (error) {
+    console.error('BAS generation error:', error);
+    
+    // Handle custom errors
+    if (error.name === 'CSVParseError' || 
+        error.name === 'DataValidationError' || 
+        error.name === 'FileUploadError') {
+      return res.status(error.statusCode || 400).json(error.toJSON());
+    }
+
+    // Handle generic errors
+    res.status(500).json({ 
+      error: 'InternalServerError',
+      message: 'Failed to generate BAS', 
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+});
+
 // Apply multer error handler
 router.use(handleMulterError);
 

@@ -1,0 +1,17 @@
+{
+  "clientInfo": {
+    "name": "Sample Business Pty Ltd",
+    "abn": "12345678901",
+    "email": "info@samplebusiness.com.au",
+    "phone": "02 1234 5678"
+  },
+  "gstData": {
+    "g1": 220000.00,
+    "g2": 50000.00,
+    "g3": 5000.00,
+    "g10": 33000.00,
+    "g11": 44000.00
+  },
+  "period": "July - September 2024 (Q1)"
+}
+

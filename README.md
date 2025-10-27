@@ -161,8 +161,46 @@ Landing page with system information
 ### GET /health
 Health check endpoint returning server status
 
-### POST /api/upload (Coming Soon)
-Upload CSV file for processing
+### POST /api/parse-csv
+Upload and parse CSV file into template-ready format
+
+**Parameters:**
+- `csvFile` (file): CSV file to upload
+- `type` (query): Document type (bas, depreciation, profitloss)
+
+**Response:**
+```json
+{
+  "success": true,
+  "message": "CSV parsed successfully",
+  "documentType": "bas",
+  "data": { ... }
+}
+```
+
+### POST /api/generate/bas
+Generate Business Activity Statement HTML from CSV data
+
+**Parameters:**
+- `csvFile` (file): CSV file containing BAS data
+
+**Response:**
+```json
+{
+  "success": true,
+  "message": "BAS generated successfully",
+  "html": "...",
+  "validation": {
+    "isValid": true,
+    "warnings": [],
+    "calculations": {
+      "gstOnSales": 10000,
+      "gstOnPurchases": 4000,
+      "netGST": 6000
+    }
+  }
+}
+```
 
 ### POST /api/generate/:type/pdf (Coming Soon)
 Generate PDF for specified document type (bas, depreciation, profitloss)

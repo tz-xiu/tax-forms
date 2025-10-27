@@ -235,7 +235,6 @@ describe('Data Mapper Service', () => {
 
       expect(result).toHaveProperty('clientInfo');
       expect(result).toHaveProperty('gstData');
-      expect(result).toHaveProperty('calculatedValues');
       expect(result).toHaveProperty('period');
       expect(result.documentType).toBe('BAS');
     });
@@ -248,29 +247,32 @@ describe('Data Mapper Service', () => {
       expect(result.clientInfo.email).toBe('test@test.com');
     });
 
-    test('should extract GST data', () => {
+    test('should extract GST data with simplified structure', () => {
       const result = dataMapper.mapToBAS(sampleHierarchicalData);
 
-      expect(result.gstData.g1.amount).toBe(110000);
-      expect(result.gstData.g10.amount).toBe(16500);
-      expect(result.gstData.g11.amount).toBe(27500);
+      // New simplified structure: gstData.g1 is a direct number, not an object
+      expect(result.gstData.g1).toBe(110000);
+      expect(result.gstData.g10).toBe(16500);
+      expect(result.gstData.g11).toBe(27500);
+      expect(result.gstData.g2).toBe(0);
+      expect(result.gstData.g3).toBe(0);
     });
 
-    test('should calculate derived BAS fields', () => {
+    test('should have numeric GST values for template calculations', () => {
       const result = dataMapper.mapToBAS(sampleHierarchicalData);
 
-      expect(result.calculatedValues).toHaveProperty('1a');
-      expect(result.calculatedValues).toHaveProperty('1b');
-      expect(result.calculatedValues).toHaveProperty('1e');
+      // Verify all gstData values are numbers
+      expect(typeof result.gstData.g1).toBe('number');
+      expect(typeof result.gstData.g10).toBe('number');
+      expect(typeof result.gstData.g11).toBe('number');
       
-      // 1A = G1 / 11 = 110000 / 11 = 10000
-      expect(result.calculatedValues['1a']).toBe(10000);
+      // Calculations are done in the template, not in the mapper
+      // So we just verify the data structure is correct
+      const gstOnSales = result.gstData.g1 / 11;
+      const gstOnPurchases = (result.gstData.g10 + result.gstData.g11) / 11;
       
-      // 1B = (G10 + G11) / 11 = (16500 + 27500) / 11 = 4000
-      expect(result.calculatedValues['1b']).toBe(4000);
-      
-      // 1E = 1A - 1B = 10000 - 4000 = 6000
-      expect(result.calculatedValues['1e']).toBe(6000);
+      expect(Math.round(gstOnSales * 100) / 100).toBe(10000);
+      expect(Math.round(gstOnPurchases * 100) / 100).toBe(4000);
     });
   });
 
@@ -406,8 +408,11 @@ describe('Integration Tests', () => {
     const mapped = dataMapper.mapToBAS(hierarchical);
 
     expect(mapped.clientInfo.abn).toBe('12345678901');
-    expect(mapped.gstData.g1.amount).toBe(110000);
-    expect(mapped.calculatedValues['1a']).toBe(10000);
+    expect(mapped.gstData.g1).toBe(110000);
+    
+    // Verify calculations can be done with the simplified structure
+    const gstOnSales = mapped.gstData.g1 / 11;
+    expect(Math.round(gstOnSales * 100) / 100).toBe(10000);
   });
 
   test('should parse and map Depreciation CSV end-to-end', () => {
