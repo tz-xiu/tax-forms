@@ -1,0 +1,13 @@
+section,category,code,description,amount,period,other_data
+client_info,identity,abn,88776655443,,2024,
+client_info,identity,name,"Growing Startup Pty Ltd",,2024,
+assets,fixed_asset,COMP-001,Surface Laptop Studio,3200.00,2024,"{""purchase_date"":""2024-02-01"",""effective_life"":4}"
+assets,fixed_asset,COMP-002,Lenovo ThinkPad,2800.00,2024,"{""purchase_date"":""2024-02-01"",""effective_life"":4}"
+assets,fixed_asset,COMP-003,ASUS Gaming Laptop,2500.00,2024,"{""purchase_date"":""2024-03-15"",""effective_life"":4}"
+assets,fixed_asset,SERVER-001,Dell PowerEdge Server,15000.00,2024,"{""purchase_date"":""2023-06-01"",""effective_life"":5}"
+assets,fixed_asset,NETWORK-001,Cisco Network Equipment,8000.00,2024,"{""purchase_date"":""2023-06-01"",""effective_life"":5}"
+assets,fixed_asset,VEH-001,Mercedes Sprinter Van,72000.00,2024,"{""purchase_date"":""2023-03-20"",""effective_life"":8}"
+assets,fixed_asset,FURN-001,Standing Desks (Set of 10),12000.00,2024,"{""purchase_date"":""2023-09-01"",""effective_life"":10}"
+assets,fixed_asset,FURN-002,Office Lounge Furniture,5500.00,2024,"{""purchase_date"":""2023-09-01"",""effective_life"":10}"
+assets,fixed_asset,KITCHEN-001,Commercial Coffee Machine,8500.00,2024,"{""purchase_date"":""2023-10-15"",""effective_life"":7}"
+

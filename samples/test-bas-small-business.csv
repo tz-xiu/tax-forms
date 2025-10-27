@@ -1,0 +1,14 @@
+section,category,code,description,amount,period
+client_info,identity,abn,55667788990,,2024-Q1
+client_info,identity,name,Small Cafe Pty Ltd,,2024-Q1
+client_info,contact,email,owner@smallcafe.com.au,,2024-Q1
+client_info,contact,phone,02 8888 4444,,2024-Q1
+client_info,contact,address,12 Main Street Surry Hills NSW 2010,,2024-Q1
+income,sales,g1,Total Sales,45000.00,2024-Q1
+income,export,g2,GST Free Exports,0.00,2024-Q1
+income,other,g3,Other GST Free Sales,500.00,2024-Q1
+gst,input,g10,Capital Purchases,5000.00,2024-Q1
+gst,input,g11,Non-Capital Purchases,12000.00,2024-Q1
+gst,input,g13,Purchases for Input Taxed Sales,0.00,2024-Q1
+gst,input,g14,Purchases Without GST,2500.00,2024-Q1
+

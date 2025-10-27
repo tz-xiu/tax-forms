@@ -1,0 +1,25 @@
+section,category,code,description,amount,period
+client_info,identity,abn,22334455778,,2024-FY
+client_info,identity,name,Manufacturing Solutions Pty Ltd,,2024-FY
+client_info,contact,email,accounting@manufsolutions.com.au,,2024-FY
+income,sales,inc001,Manufactured Goods Domestic,850000.00,2024-FY
+income,sales,inc002,Manufactured Goods Export,420000.00,2024-FY
+income,services,inc003,Custom Manufacturing,145000.00,2024-FY
+income,interest,inc004,Bank Interest,2800.00,2024-FY
+income,other,inc005,Scrap Sales,12000.00,2024-FY
+expenses,cogs,exp001,Raw Materials,485000.00,2024-FY
+expenses,cogs,exp002,Direct Labor,225000.00,2024-FY
+expenses,cogs,exp003,Factory Overhead,95000.00,2024-FY
+expenses,operating,exp004,Factory Rent,120000.00,2024-FY
+expenses,operating,exp005,Utilities,45000.00,2024-FY
+expenses,operating,exp006,Maintenance and Repairs,35000.00,2024-FY
+expenses,operating,exp007,Insurance,38000.00,2024-FY
+expenses,operating,exp008,Marketing,28000.00,2024-FY
+expenses,administrative,exp009,Administrative Salaries,125000.00,2024-FY
+expenses,administrative,exp010,Office Expenses,15000.00,2024-FY
+expenses,administrative,exp011,Professional Fees,22000.00,2024-FY
+expenses,administrative,exp012,Software,12000.00,2024-FY
+expenses,depreciation,exp013,Depreciation - Plant and Equipment,85000.00,2024-FY
+expenses,interest,exp014,Business Loan Interest,32000.00,2024-FY
+expenses,other,exp015,Miscellaneous,8500.00,2024-FY
+

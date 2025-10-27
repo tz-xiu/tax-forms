@@ -1,0 +1,14 @@
+section,category,code,description,amount,period
+client_info,identity,abn,98765432100,,2024-Q2
+client_info,identity,name,ABC Trading Pty Ltd,,2024-Q2
+client_info,contact,email,accounts@abctrading.com.au,,2024-Q2
+client_info,contact,phone,03 9876 5432,,2024-Q2
+client_info,contact,address,456 Commerce Ave Melbourne VIC 3000,,2024-Q2
+income,sales,g1,Total Sales,255000.00,2024-Q2
+income,export,g2,GST Free Exports,12000.00,2024-Q2
+income,other,g3,Other GST Free Sales,8500.00,2024-Q2
+gst,input,g10,Capital Purchases,33000.00,2024-Q2
+gst,input,g11,Non-Capital Purchases,48500.00,2024-Q2
+gst,input,g13,Purchases for Input Taxed Sales,2200.00,2024-Q2
+gst,input,g14,Purchases Without GST,5500.00,2024-Q2
+

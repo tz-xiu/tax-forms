@@ -1,0 +1,22 @@
+section,category,code,description,amount,period
+client_info,identity,abn,66778899001,,2024-FY
+client_info,identity,name,Struggling Retail Store Pty Ltd,,2024-FY
+client_info,contact,email,accounts@strugglingretail.com.au,,2024-FY
+income,sales,inc001,Product Sales,180000.00,2024-FY
+income,sales,inc002,Online Sales,45000.00,2024-FY
+income,services,inc003,Delivery Services,8500.00,2024-FY
+income,interest,inc004,Bank Interest,250.00,2024-FY
+income,other,inc005,Other Income,1200.00,2024-FY
+expenses,cogs,exp001,Cost of Goods Sold,125000.00,2024-FY
+expenses,operating,exp002,Rent,72000.00,2024-FY
+expenses,operating,exp003,Utilities,18000.00,2024-FY
+expenses,operating,exp004,Marketing,35000.00,2024-FY
+expenses,operating,exp005,Insurance,15000.00,2024-FY
+expenses,administrative,exp006,Salaries and Wages,95000.00,2024-FY
+expenses,administrative,exp007,Office Supplies,6500.00,2024-FY
+expenses,administrative,exp008,Professional Fees,12000.00,2024-FY
+expenses,administrative,exp009,Software Subscriptions,8400.00,2024-FY
+expenses,depreciation,exp010,Depreciation Expense,14000.00,2024-FY
+expenses,interest,exp011,Bank Interest and Fees,3800.00,2024-FY
+expenses,other,exp012,Miscellaneous,4500.00,2024-FY
+

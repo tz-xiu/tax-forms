@@ -1,0 +1,13 @@
+section,category,code,description,amount,period,other_data
+client_info,identity,abn,22334455667,,2024,
+client_info,identity,name,"Digital Media Studio Pty Ltd",,2024,
+assets,fixed_asset,COMP-001,iMac Pro Workstation,8500.00,2024,"{""purchase_date"":""2024-01-05"",""effective_life"":4}"
+assets,fixed_asset,COMP-002,MacBook Pro M2 Max,4500.00,2024,"{""purchase_date"":""2024-01-05"",""effective_life"":4}"
+assets,fixed_asset,COMP-003,Dell Precision Workstation,6000.00,2024,"{""purchase_date"":""2023-09-15"",""effective_life"":4}"
+assets,fixed_asset,CAM-001,Sony A7S III Camera,5500.00,2024,"{""purchase_date"":""2023-08-20"",""effective_life"":5}"
+assets,fixed_asset,CAM-002,Canon EOS R5 Camera,6200.00,2024,"{""purchase_date"":""2024-03-10"",""effective_life"":5}"
+assets,fixed_asset,LENS-001,Professional Lens Set,8000.00,2024,"{""purchase_date"":""2023-08-20"",""effective_life"":5}"
+assets,fixed_asset,AUDIO-001,Professional Audio Equipment,12000.00,2024,"{""purchase_date"":""2023-07-01"",""effective_life"":7}"
+assets,fixed_asset,LIGHT-001,Studio Lighting Kit,4500.00,2024,"{""purchase_date"":""2023-07-01"",""effective_life"":7}"
+assets,fixed_asset,SOFT-001,Software Licenses (Adobe Suite),3000.00,2024,"{""purchase_date"":""2024-01-01"",""effective_life"":3}"
+

@@ -5,6 +5,7 @@
   "main": "src/app.js",
   "scripts": {
     "start": "node src/app.js",
+    "stop": "pkill -f 'node.*src/app.js' || true",
     "dev": "nodemon src/app.js",
     "test": "jest",
     "test:watch": "jest --watch",

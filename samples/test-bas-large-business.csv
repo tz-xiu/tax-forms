@@ -1,0 +1,14 @@
+section,category,code,description,amount,period
+client_info,identity,abn,99887766554,,2024-Q4
+client_info,identity,name,Major Retailer Corporation Pty Ltd,,2024-Q4
+client_info,contact,email,tax@majorretailer.com.au,,2024-Q4
+client_info,contact,phone,08 9999 8888,,2024-Q4
+client_info,contact,address,1000 Enterprise Road Perth WA 6000,,2024-Q4
+income,sales,g1,Total Sales,1850000.00,2024-Q4
+income,export,g2,GST Free Exports,450000.00,2024-Q4
+income,other,g3,Other GST Free Sales,75000.00,2024-Q4
+gst,input,g10,Capital Purchases,285000.00,2024-Q4
+gst,input,g11,Non-Capital Purchases,625000.00,2024-Q4
+gst,input,g13,Purchases for Input Taxed Sales,15000.00,2024-Q4
+gst,input,g14,Purchases Without GST,95000.00,2024-Q4
+

@@ -1,0 +1,24 @@
+section,category,code,description,amount,period
+client_info,identity,abn,44556677889,,2024-FY
+client_info,identity,name,Professional Services Group Pty Ltd,,2024-FY
+client_info,contact,email,admin@profservices.com.au,,2024-FY
+income,sales,inc001,Legal Services,320000.00,2024-FY
+income,sales,inc002,Accounting Services,185000.00,2024-FY
+income,services,inc003,Business Advisory,95000.00,2024-FY
+income,services,inc004,Tax Planning Services,125000.00,2024-FY
+income,interest,inc005,Bank Interest,4200.00,2024-FY
+income,other,inc006,Referral Fees,15000.00,2024-FY
+expenses,cogs,exp001,Direct Service Costs,45000.00,2024-FY
+expenses,operating,exp002,Office Rent,85000.00,2024-FY
+expenses,operating,exp003,Utilities,12000.00,2024-FY
+expenses,operating,exp004,Marketing,42000.00,2024-FY
+expenses,operating,exp005,Professional Indemnity Insurance,28000.00,2024-FY
+expenses,administrative,exp006,Partner Salaries,285000.00,2024-FY
+expenses,administrative,exp007,Staff Salaries,165000.00,2024-FY
+expenses,administrative,exp008,Office Supplies,8500.00,2024-FY
+expenses,administrative,exp009,Professional Development,18000.00,2024-FY
+expenses,administrative,exp010,Software and Licenses,32000.00,2024-FY
+expenses,depreciation,exp011,Depreciation Expense,22000.00,2024-FY
+expenses,interest,exp012,Bank Fees,3500.00,2024-FY
+expenses,other,exp013,Miscellaneous,2800.00,2024-FY
+

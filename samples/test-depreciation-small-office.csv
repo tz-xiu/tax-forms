@@ -1,0 +1,10 @@
+section,category,code,description,amount,period,other_data
+client_info,identity,abn,11223344556,,2024,
+client_info,identity,name,"Small Business Office Pty Ltd",,2024,
+assets,fixed_asset,COMP-001,HP Desktop Computer,1500.00,2024,"{""purchase_date"":""2024-03-01"",""effective_life"":4}"
+assets,fixed_asset,COMP-002,Dell Laptop,2000.00,2024,"{""purchase_date"":""2024-03-15"",""effective_life"":4}"
+assets,fixed_asset,PRINT-001,Multi-function Printer,800.00,2024,"{""purchase_date"":""2024-01-10"",""effective_life"":5}"
+assets,fixed_asset,FURN-001,Reception Desk,2500.00,2024,"{""purchase_date"":""2023-12-01"",""effective_life"":10}"
+assets,fixed_asset,FURN-002,Office Chairs (Set of 5),2000.00,2024,"{""purchase_date"":""2023-12-01"",""effective_life"":10}"
+assets,fixed_asset,FURN-003,Conference Table,1800.00,2024,"{""purchase_date"":""2023-11-15"",""effective_life"":10}"
+

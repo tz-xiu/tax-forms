@@ -1,0 +1,9 @@
+section,category,code,description,amount,period,other_data
+client_info,identity,abn,77665544332,,2024,
+client_info,identity,name,"Fleet Management Services Pty Ltd",,2024,
+assets,fixed_asset,VEH-001,Toyota HiLux Work Truck,55000.00,2024,"{""purchase_date"":""2023-01-20"",""effective_life"":8}"
+assets,fixed_asset,VEH-002,Ford Ranger Company Vehicle,48000.00,2024,"{""purchase_date"":""2023-06-10"",""effective_life"":8}"
+assets,fixed_asset,VEH-003,Toyota Camry Sedan,32000.00,2024,"{""purchase_date"":""2024-02-15"",""effective_life"":8}"
+assets,fixed_asset,VEH-004,Isuzu Delivery Van,65000.00,2024,"{""purchase_date"":""2022-11-05"",""effective_life"":8}"
+assets,fixed_asset,VEH-005,Hyundai i30 Company Car,28000.00,2024,"{""purchase_date"":""2024-04-20"",""effective_life"":8}"
+

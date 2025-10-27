@@ -1,0 +1,22 @@
+section,category,code,description,amount,period
+client_info,identity,abn,33445566778,,2024-FY
+client_info,identity,name,Successful Tech Startup Pty Ltd,,2024-FY
+client_info,contact,email,finance@successfultech.com.au,,2024-FY
+income,sales,inc001,Software Licenses,450000.00,2024-FY
+income,sales,inc002,Support Services,125000.00,2024-FY
+income,services,inc003,Consulting Revenue,180000.00,2024-FY
+income,interest,inc004,Bank Interest,3500.00,2024-FY
+income,other,inc005,Other Income,12000.00,2024-FY
+expenses,cogs,exp001,Server Costs,55000.00,2024-FY
+expenses,operating,exp002,Office Rent,48000.00,2024-FY
+expenses,operating,exp003,Utilities,9600.00,2024-FY
+expenses,operating,exp004,Marketing,85000.00,2024-FY
+expenses,operating,exp005,Insurance,12000.00,2024-FY
+expenses,administrative,exp006,Salaries and Wages,285000.00,2024-FY
+expenses,administrative,exp007,Office Supplies,4800.00,2024-FY
+expenses,administrative,exp008,Professional Fees,18500.00,2024-FY
+expenses,administrative,exp009,Software Subscriptions,24000.00,2024-FY
+expenses,depreciation,exp010,Depreciation Expense,18000.00,2024-FY
+expenses,interest,exp011,Bank Fees,2400.00,2024-FY
+expenses,other,exp012,Miscellaneous,3200.00,2024-FY
+

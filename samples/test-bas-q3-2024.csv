@@ -1,0 +1,14 @@
+section,category,code,description,amount,period
+client_info,identity,abn,11223344556,,2024-Q3
+client_info,identity,name,XYZ Consulting Services Pty Ltd,,2024-Q3
+client_info,contact,email,hello@xyzconsulting.com.au,,2024-Q3
+client_info,contact,phone,07 5555 1234,,2024-Q3
+client_info,contact,address,789 Professional Plaza Brisbane QLD 4000,,2024-Q3
+income,sales,g1,Total Sales,175000.00,2024-Q3
+income,export,g2,GST Free Exports,25000.00,2024-Q3
+income,other,g3,Other GST Free Sales,3000.00,2024-Q3
+gst,input,g10,Capital Purchases,22000.00,2024-Q3
+gst,input,g11,Non-Capital Purchases,35000.00,2024-Q3
+gst,input,g13,Purchases for Input Taxed Sales,0.00,2024-Q3
+gst,input,g14,Purchases Without GST,8000.00,2024-Q3
+
