@@ -1,0 +1,732 @@
+{% comment %}
+==========================================
+TAX RECONCILIATION STATEMENT TEMPLATE
+==========================================
+Purpose: Generate a Tax Reconciliation Statement that reconciles accounting profit
+to taxable income for Australian tax purposes.
+
+Template Logic:
+- Starts with accounting profit/loss
+- Adds back non-deductible expenses
+- Deducts non-assessable income
+- Calculates taxable income
+- Shows tax payable calculation
+- Displays effective tax rate analysis
+- Tracks tax losses and franking credits
+
+Data Structure Expected:
+- client: { name, abn, taxYear, entityType }
+- accountingProfit: number
+- additionsToIncome: [ { code, description, amount, reference } ]
+- deductionsFromIncome: [ { code, description, amount, reference } ]
+- taxLosses: { priorYearLosses, currentYearLosses, lossesApplied }
+- taxCalculation: { taxableIncome, taxRate, taxPayable, offsets, netTax }
+- frankingCredits: { amount, refundable }
+
+Filters Used:
+- money: Formats currency
+- abs: Absolute value
+- round: Rounds to specified decimals
+==========================================
+{% endcomment %}
+
+{% layout "_base.liquid" %}
+
+{% block title %}Tax Reconciliation Statement - {{ client.name }}{% endblock %}
+
+{% block content %}
+
+<div class="document-header">
+  <h1>Tax Reconciliation Statement</h1>
+  <h2>Reconciliation of Accounting Profit to Taxable Income</h2>
+  <p class="company-name">{{ client.name }}</p>
+  <p class="company-abn">ABN: {{ client.abn }}</p>
+  <p class="report-date">Income Year: {{ client.taxYear }}</p>
+  {%- if client.entityType -%}
+  <p class="entity-type">Entity Type: {{ client.entityType }}</p>
+  {%- endif -%}
+</div>
+
+<div class="tax-reconciliation">
+
+  {%- comment -%} Starting Position {%- endcomment -%}
+  <div class="reconciliation-section">
+    <h3 class="section-header">Accounting Profit/Loss</h3>
+    <table class="recon-table">
+      <tr class="starting-row">
+        <td class="item-description">Net Profit/(Loss) per Financial Statements</td>
+        <td class="amount">{{ accountingProfit | money }}</td>
+        <td class="reference"></td>
+      </tr>
+    </table>
+  </div>
+
+  {%- comment -%} Non-Deductible Items (Add Back) {%- endcomment -%}
+  <div class="reconciliation-section">
+    <h3 class="section-header">Add: Non-Deductible Expenses</h3>
+    <table class="recon-table">
+      <thead>
+        <tr>
+          <th class="description-col">Description</th>
+          <th class="amount-col">Amount</th>
+          <th class="reference-col">Reference</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- assign totalAdditions = 0 -%}
+        {%- for item in additionsToIncome -%}
+          {%- assign totalAdditions = totalAdditions | plus: item.amount -%}
+        <tr>
+          <td class="item-description">{{ item.description }}</td>
+          <td class="amount">{{ item.amount | money }}</td>
+          <td class="reference">{{ item.reference }}</td>
+        </tr>
+        {%- endfor -%}
+        
+        {%- if totalAdditions == 0 -%}
+        <tr>
+          <td class="item-description" colspan="3">No non-deductible expenses</td>
+        </tr>
+        {%- else -%}
+        <tr class="subtotal-row">
+          <td class="item-description"><strong>Total Additions</strong></td>
+          <td class="amount"><strong>{{ totalAdditions | money }}</strong></td>
+          <td class="reference"></td>
+        </tr>
+        {%- endif -%}
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} Running Total after Additions {%- endcomment -%}
+  {%- assign runningTotal = accountingProfit | plus: totalAdditions -%}
+  
+  <table class="recon-table running-total">
+    <tr>
+      <td class="item-description">Subtotal</td>
+      <td class="amount">{{ runningTotal | money }}</td>
+      <td class="reference"></td>
+    </tr>
+  </table>
+
+  {%- comment -%} Non-Assessable Items (Deduct) {%- endcomment -%}
+  <div class="reconciliation-section">
+    <h3 class="section-header">Less: Non-Assessable Income</h3>
+    <table class="recon-table">
+      <thead>
+        <tr>
+          <th class="description-col">Description</th>
+          <th class="amount-col">Amount</th>
+          <th class="reference-col">Reference</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- assign totalDeductions = 0 -%}
+        {%- for item in deductionsFromIncome -%}
+          {%- assign totalDeductions = totalDeductions | plus: item.amount -%}
+        <tr>
+          <td class="item-description">{{ item.description }}</td>
+          <td class="amount">({{ item.amount | money }})</td>
+          <td class="reference">{{ item.reference }}</td>
+        </tr>
+        {%- endfor -%}
+        
+        {%- if totalDeductions == 0 -%}
+        <tr>
+          <td class="item-description" colspan="3">No non-assessable income</td>
+        </tr>
+        {%- else -%}
+        <tr class="subtotal-row">
+          <td class="item-description"><strong>Total Deductions</strong></td>
+          <td class="amount"><strong>({{ totalDeductions | money }})</strong></td>
+          <td class="reference"></td>
+        </tr>
+        {%- endif -%}
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} Taxable Income Before Losses {%- endcomment -%}
+  {%- assign taxableIncomeBeforeLosses = runningTotal | minus: totalDeductions -%}
+  
+  <table class="recon-table result-row">
+    <tr class="highlight-row">
+      <td class="item-description"><strong>Taxable Income Before Tax Losses</strong></td>
+      <td class="amount"><strong>{{ taxableIncomeBeforeLosses | money }}</strong></td>
+      <td class="reference"></td>
+    </tr>
+  </table>
+
+  {%- comment -%} Tax Losses Section {%- endcomment -%}
+  {%- if taxLosses -%}
+  <div class="reconciliation-section">
+    <h3 class="section-header">Tax Losses</h3>
+    <table class="recon-table">
+      <tbody>
+        {%- if taxLosses.priorYearLosses -%}
+        <tr>
+          <td class="item-description">Prior Year Tax Losses Available</td>
+          <td class="amount">{{ taxLosses.priorYearLosses | money }}</td>
+          <td class="reference">Schedule</td>
+        </tr>
+        {%- endif -%}
+        
+        {%- if taxableIncomeBeforeLosses < 0 -%}
+        <tr>
+          <td class="item-description">Current Year Tax Loss</td>
+          <td class="amount">{{ taxableIncomeBeforeLosses | abs | money }}</td>
+          <td class="reference">Calculated</td>
+        </tr>
+        {%- endif -%}
+        
+        {%- if taxLosses.lossesApplied and taxLosses.lossesApplied > 0 -%}
+        <tr>
+          <td class="item-description">Less: Tax Losses Applied This Year</td>
+          <td class="amount">({{ taxLosses.lossesApplied | money }})</td>
+          <td class="reference">Applied</td>
+        </tr>
+        {%- endif -%}
+        
+        {%- if taxLosses.carryForward -%}
+        <tr class="subtotal-row">
+          <td class="item-description"><strong>Tax Losses to Carry Forward</strong></td>
+          <td class="amount"><strong>{{ taxLosses.carryForward | money }}</strong></td>
+          <td class="reference"></td>
+        </tr>
+        {%- endif -%}
+      </tbody>
+    </table>
+  </div>
+  {%- endif -%}
+
+  {%- comment -%} Final Taxable Income {%- endcomment -%}
+  {%- assign finalTaxableIncome = taxableIncomeBeforeLosses -%}
+  {%- if taxLosses and taxLosses.lossesApplied -%}
+    {%- assign finalTaxableIncome = finalTaxableIncome | minus: taxLosses.lossesApplied -%}
+  {%- endif -%}
+  
+  {%- if finalTaxableIncome < 0 -%}
+    {%- assign finalTaxableIncome = 0 -%}
+  {%- endif -%}
+
+  <table class="recon-table result-row">
+    <tr class="total-row">
+      <td class="item-description"><strong>TAXABLE INCOME</strong></td>
+      <td class="amount"><strong>{{ finalTaxableIncome | money }}</strong></td>
+      <td class="reference"></td>
+    </tr>
+  </table>
+
+  {%- comment -%} Tax Calculation Section {%- endcomment -%}
+  <div class="tax-calculation-section">
+    <h3 class="section-header">Tax Calculation</h3>
+    
+    {%- if taxCalculation -%}
+    <table class="recon-table">
+      <tbody>
+        <tr>
+          <td class="item-description">Taxable Income</td>
+          <td class="amount">{{ taxCalculation.taxableIncome | default: finalTaxableIncome | money }}</td>
+          <td class="reference"></td>
+        </tr>
+        
+        {%- if taxCalculation.taxRate -%}
+        <tr>
+          <td class="item-description">Tax Rate</td>
+          <td class="amount">{{ taxCalculation.taxRate }}%</td>
+          <td class="reference">
+            {%- if client.entityType == "Company" -%}
+              Company Rate
+            {%- elsif client.entityType == "Trust" -%}
+              Trust Rate
+            {%- else -%}
+              Marginal Rate
+            {%- endif -%}
+          </td>
+        </tr>
+        {%- endif -%}
+        
+        <tr class="subtotal-row">
+          <td class="item-description"><strong>Tax on Taxable Income</strong></td>
+          <td class="amount"><strong>{{ taxCalculation.taxPayable | money }}</strong></td>
+          <td class="reference"></td>
+        </tr>
+        
+        {%- if taxCalculation.offsets and taxCalculation.offsets.size > 0 -%}
+        <tr>
+          <td colspan="3" style="padding-top: 15px;"><strong>Tax Offsets:</strong></td>
+        </tr>
+        {%- assign totalOffsets = 0 -%}
+        {%- for offset in taxCalculation.offsets -%}
+          {%- assign totalOffsets = totalOffsets | plus: offset.amount -%}
+        <tr>
+          <td class="item-description indent">{{ offset.description }}</td>
+          <td class="amount">({{ offset.amount | money }})</td>
+          <td class="reference">{{ offset.reference }}</td>
+        </tr>
+        {%- endfor -%}
+        <tr class="subtotal-row">
+          <td class="item-description"><strong>Total Tax Offsets</strong></td>
+          <td class="amount"><strong>({{ totalOffsets | money }})</strong></td>
+          <td class="reference"></td>
+        </tr>
+        {%- endif -%}
+        
+        {%- assign netTax = taxCalculation.taxPayable -%}
+        {%- if totalOffsets -%}
+          {%- assign netTax = netTax | minus: totalOffsets -%}
+        {%- endif -%}
+        {%- if netTax < 0 -%}
+          {%- assign netTax = 0 -%}
+        {%- endif -%}
+        
+        <tr class="total-row">
+          <td class="item-description"><strong>NET TAX PAYABLE</strong></td>
+          <td class="amount"><strong>{{ netTax | money }}</strong></td>
+          <td class="reference"></td>
+        </tr>
+      </tbody>
+    </table>
+    {%- else -%}
+    <table class="recon-table">
+      <tbody>
+        <tr>
+          <td class="item-description">Taxable Income</td>
+          <td class="amount">{{ finalTaxableIncome | money }}</td>
+          <td class="reference"></td>
+        </tr>
+        <tr>
+          <td colspan="3" class="note">
+            Tax calculation to be completed based on entity type and applicable rates.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} Franking Credits Section {%- endcomment -%}
+  {%- if frankingCredits and frankingCredits.amount > 0 -%}
+  <div class="reconciliation-section">
+    <h3 class="section-header">Franking Credits</h3>
+    <table class="recon-table">
+      <tbody>
+        <tr>
+          <td class="item-description">Franking Credits Received</td>
+          <td class="amount">{{ frankingCredits.amount | money }}</td>
+          <td class="reference">Dividend Statements</td>
+        </tr>
+        {%- if frankingCredits.refundable -%}
+        <tr>
+          <td class="item-description">Franking Credits Refundable</td>
+          <td class="amount">{{ frankingCredits.refundable | money }}</td>
+          <td class="reference">Calculated</td>
+        </tr>
+        {%- endif -%}
+      </tbody>
+    </table>
+  </div>
+  {%- endif -%}
+
+  {%- comment -%} Effective Tax Rate Analysis {%- endcomment -%}
+  <div class="summary-section">
+    <h3>Tax Rate Analysis</h3>
+    <table class="summary-table">
+      <tr>
+        <td class="summary-label">Accounting Profit:</td>
+        <td class="summary-value">{{ accountingProfit | money }}</td>
+      </tr>
+      <tr>
+        <td class="summary-label">Taxable Income:</td>
+        <td class="summary-value">{{ finalTaxableIncome | money }}</td>
+      </tr>
+      <tr>
+        <td class="summary-label">Reconciling Items (Net):</td>
+        <td class="summary-value">
+          {%- assign reconciliationDiff = finalTaxableIncome | minus: accountingProfit -%}
+          {{ reconciliationDiff | money }}
+        </td>
+      </tr>
+      {%- if taxCalculation -%}
+      <tr>
+        <td class="summary-label">Statutory Tax Rate:</td>
+        <td class="summary-value">{{ taxCalculation.taxRate | default: 30 }}%</td>
+      </tr>
+      <tr>
+        <td class="summary-label">Effective Tax Rate:</td>
+        <td class="summary-value">
+          {%- if accountingProfit > 0 -%}
+            {%- assign effectiveRate = netTax | divided_by: accountingProfit | times: 100 -%}
+            {{ effectiveRate | round: 2 }}%
+          {%- else -%}
+            N/A
+          {%- endif -%}
+        </td>
+      </tr>
+      {%- endif -%}
+    </table>
+  </div>
+
+  {%- comment -%} Key Reconciliation Items Summary {%- endcomment -%}
+  <div class="summary-section">
+    <h3>Summary of Key Reconciliation Items</h3>
+    <table class="summary-table breakdown">
+      <thead>
+        <tr>
+          <th>Category</th>
+          <th>Amount</th>
+          <th>% of Accounting Profit</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Non-Deductible Expenses</td>
+          <td class="amount">{{ totalAdditions | money }}</td>
+          <td class="amount">
+            {%- if accountingProfit != 0 -%}
+              {%- assign additionsPercent = totalAdditions | divided_by: accountingProfit | abs | times: 100 -%}
+              {{ additionsPercent | round: 1 }}%
+            {%- else -%}
+              N/A
+            {%- endif -%}
+          </td>
+        </tr>
+        <tr>
+          <td>Non-Assessable Income</td>
+          <td class="amount">({{ totalDeductions | money }})</td>
+          <td class="amount">
+            {%- if accountingProfit != 0 -%}
+              {%- assign deductionsPercent = totalDeductions | divided_by: accountingProfit | abs | times: 100 -%}
+              ({{ deductionsPercent | round: 1 }}%)
+            {%- else -%}
+              N/A
+            {%- endif -%}
+          </td>
+        </tr>
+        {%- if taxLosses and taxLosses.lossesApplied and taxLosses.lossesApplied > 0 -%}
+        <tr>
+          <td>Tax Losses Applied</td>
+          <td class="amount">({{ taxLosses.lossesApplied | money }})</td>
+          <td class="amount">
+            {%- if accountingProfit != 0 -%}
+              {%- assign lossesPercent = taxLosses.lossesApplied | divided_by: accountingProfit | abs | times: 100 -%}
+              ({{ lossesPercent | round: 1 }}%)
+            {%- else -%}
+              N/A
+            {%- endif -%}
+          </td>
+        </tr>
+        {%- endif -%}
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} Common Non-Deductible Items Reference {%- endcomment -%}
+  <div class="reference-section">
+    <h3>Common Non-Deductible Items</h3>
+    <div class="reference-grid">
+      <div class="reference-column">
+        <ul>
+          <li>Entertainment expenses (ITAA 1997 s 32-5)</li>
+          <li>Penalties and fines</li>
+          <li>Capital expenditure (ITAA 1997 s 8-1)</li>
+          <li>Private or domestic expenses</li>
+        </ul>
+      </div>
+      <div class="reference-column">
+        <ul>
+          <li>Income tax payments</li>
+          <li>Superannuation guarantee charge</li>
+          <li>Non-deductible interest (Div 247)</li>
+          <li>Depreciation (accounting vs. tax)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Notes Section {%- endcomment -%}
+  {%- if notes and notes.size > 0 -%}
+  <div class="notes-section">
+    <h3>Notes and Assumptions</h3>
+    <ol class="notes-list">
+      {%- for note in notes -%}
+      <li>{{ note }}</li>
+      {%- endfor -%}
+    </ol>
+  </div>
+  {%- endif -%}
+
+</div>
+
+<div class="document-footer">
+  <p class="disclaimer">
+    This Tax Reconciliation Statement has been prepared for {{ client.name }} for the income year {{ client.taxYear }}.
+    This statement reconciles the accounting profit per the financial statements to taxable income for Australian tax purposes.
+  </p>
+  <p class="disclaimer">
+    <strong>DRAFT - For Review Purposes Only</strong><br>
+    This document should be reviewed by a qualified tax professional before lodgment.
+  </p>
+</div>
+
+<style>
+  .tax-reconciliation {
+    margin: 20px 0;
+  }
+
+  .entity-type {
+    font-size: 13px;
+    color: #7f8c8d;
+    font-style: italic;
+  }
+
+  .section-header {
+    font-size: 16px;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-top: 25px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background-color: #ecf0f1;
+    border-left: 4px solid #3498db;
+  }
+
+  .reconciliation-section {
+    margin: 20px 0;
+  }
+
+  .recon-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 11px;
+  }
+
+  .recon-table thead tr {
+    background-color: #34495e;
+    color: white;
+  }
+
+  .recon-table th {
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: bold;
+  }
+
+  .recon-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .description-col {
+    width: 60%;
+  }
+
+  .amount-col {
+    width: 25%;
+    text-align: right;
+  }
+
+  .reference-col {
+    width: 15%;
+    text-align: center;
+  }
+
+  .item-description {
+    width: 60%;
+  }
+
+  .item-description.indent {
+    padding-left: 30px;
+  }
+
+  .amount {
+    text-align: right;
+    font-family: 'Courier New', monospace;
+    width: 25%;
+  }
+
+  .reference {
+    text-align: center;
+    font-size: 10px;
+    color: #7f8c8d;
+    font-style: italic;
+    width: 15%;
+  }
+
+  .starting-row {
+    background-color: #fff9e6;
+    font-weight: bold;
+    font-size: 12px;
+  }
+
+  .subtotal-row {
+    background-color: #f1f3f5;
+    font-weight: bold;
+    border-top: 1px solid #adb5bd;
+  }
+
+  .running-total {
+    background-color: #e3f2fd;
+    margin: 15px 0;
+  }
+
+  .running-total td {
+    padding: 10px;
+    font-weight: bold;
+  }
+
+  .highlight-row {
+    background-color: #fff3cd;
+    font-size: 12px;
+  }
+
+  .result-row {
+    margin: 20px 0;
+  }
+
+  .total-row {
+    background-color: #3498db;
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+  }
+
+  .total-row .amount {
+    color: white;
+  }
+
+  .tax-calculation-section {
+    margin: 30px 0;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .note {
+    font-style: italic;
+    color: #6c757d;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .summary-section {
+    margin: 25px 0;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .summary-section h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    font-size: 15px;
+  }
+
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  .summary-table td, .summary-table th {
+    padding: 8px;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .summary-table.breakdown th {
+    background-color: #34495e;
+    color: white;
+    font-weight: bold;
+    padding: 10px;
+  }
+
+  .summary-label {
+    font-weight: bold;
+    width: 50%;
+  }
+
+  .summary-value {
+    text-align: right;
+    font-family: 'Courier New', monospace;
+    width: 50%;
+    font-weight: bold;
+    color: #2c3e50;
+  }
+
+  .reference-section {
+    margin: 25px 0;
+    padding: 20px;
+    background-color: #fef9e7;
+    border-radius: 8px;
+    border: 1px solid #f9e79f;
+  }
+
+  .reference-section h3 {
+    color: #7d6608;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+
+  .reference-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .reference-column ul {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 10px;
+    line-height: 1.8;
+  }
+
+  .reference-column li {
+    margin-bottom: 5px;
+  }
+
+  .notes-section {
+    margin: 25px 0;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .notes-section h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+
+  .notes-list {
+    margin: 0;
+    padding-left: 25px;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .notes-list li {
+    margin-bottom: 10px;
+  }
+
+  @media print {
+    .section-header {
+      page-break-after: avoid;
+    }
+    
+    .reconciliation-section {
+      page-break-inside: avoid;
+    }
+    
+    .tax-calculation-section {
+      page-break-inside: avoid;
+    }
+    
+    .summary-section {
+      page-break-inside: avoid;
+    }
+  }
+</style>
+
+{% endblock %}
+

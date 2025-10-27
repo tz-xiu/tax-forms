@@ -1,0 +1,747 @@
+{% comment %}
+==========================================
+CASH FLOW STATEMENT TEMPLATE
+==========================================
+Purpose: Generate a Statement of Cash Flows showing cash movements from
+operating, investing, and financing activities.
+
+Template Logic:
+- Reconciles net profit to cash from operations
+- Shows cash flows from operating activities
+- Displays investing activities (asset purchases/sales)
+- Lists financing activities (loans, equity)
+- Calculates net increase/decrease in cash
+- Reconciles opening to closing cash balances
+- Supports both direct and indirect methods
+
+Data Structure Expected:
+- client: { name, abn, periodStart, periodEnd, method }
+- netProfit: number
+- operatingActivities: { 
+    adjustments: [ { description, amount } ],
+    workingCapitalChanges: [ { description, amount } ]
+  }
+- investingActivities: [ { description, amount, type } ]
+- financingActivities: [ { description, amount, type } ]
+- cashBalances: { opening, closing }
+
+Filters Used:
+- money: Formats currency
+- date: Formats dates
+- abs: Absolute value
+==========================================
+{% endcomment %}
+
+{% layout "_base.liquid" %}
+
+{% block title %}Cash Flow Statement - {{ client.name }}{% endblock %}
+
+{% block content %}
+
+<div class="document-header">
+  <h1>Statement of Cash Flows</h1>
+  <h2>Cash Flow Statement</h2>
+  <p class="company-name">{{ client.name }}</p>
+  <p class="company-abn">ABN: {{ client.abn }}</p>
+  <p class="report-date">
+    For the period: {{ client.periodStart | date: "%d %B %Y" }} to {{ client.periodEnd | date: "%d %B %Y" }}
+  </p>
+  {%- if client.method -%}
+  <p class="method-note">Method: {{ client.method }} Method</p>
+  {%- endif -%}
+</div>
+
+<div class="cash-flow-statement">
+
+  {%- comment -%} OPERATING ACTIVITIES SECTION {%- endcomment -%}
+  <div class="cash-flow-section">
+    <h3 class="section-header">Cash Flows from Operating Activities</h3>
+    
+    <table class="cashflow-table">
+      <tbody>
+        {%- comment -%} Starting with Net Profit (Indirect Method) {%- endcomment -%}
+        <tr class="starting-row">
+          <td class="item-description">Net Profit/(Loss) for the period</td>
+          <td class="amount">{{ netProfit | money }}</td>
+        </tr>
+        
+        {%- comment -%} Non-Cash Adjustments {%- endcomment -%}
+        {%- if operatingActivities.adjustments and operatingActivities.adjustments.size > 0 -%}
+        <tr class="subsection-header-row">
+          <td colspan="2"><strong>Adjustments for non-cash items:</strong></td>
+        </tr>
+        
+        {%- assign totalAdjustments = 0 -%}
+        {%- for adjustment in operatingActivities.adjustments -%}
+          {%- assign totalAdjustments = totalAdjustments | plus: adjustment.amount -%}
+        <tr>
+          <td class="item-description indent">{{ adjustment.description }}</td>
+          <td class="amount">{{ adjustment.amount | money }}</td>
+        </tr>
+        {%- endfor -%}
+        {%- endif -%}
+        
+        {%- comment -%} Working Capital Changes {%- endcomment -%}
+        {%- if operatingActivities.workingCapitalChanges and operatingActivities.workingCapitalChanges.size > 0 -%}
+        <tr class="subsection-header-row">
+          <td colspan="2"><strong>Changes in working capital:</strong></td>
+        </tr>
+        
+        {%- assign totalWorkingCapitalChanges = 0 -%}
+        {%- for change in operatingActivities.workingCapitalChanges -%}
+          {%- assign totalWorkingCapitalChanges = totalWorkingCapitalChanges | plus: change.amount -%}
+        <tr>
+          <td class="item-description indent">{{ change.description }}</td>
+          <td class="amount">{{ change.amount | money }}</td>
+        </tr>
+        {%- endfor -%}
+        {%- endif -%}
+        
+        {%- comment -%} Net Cash from Operating Activities {%- endcomment -%}
+        {%- assign netOperatingCash = netProfit | plus: totalAdjustments | plus: totalWorkingCapitalChanges -%}
+        
+        <tr class="total-row">
+          <td class="item-description"><strong>Net cash from operating activities</strong></td>
+          <td class="amount"><strong>{{ netOperatingCash | money }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} INVESTING ACTIVITIES SECTION {%- endcomment -%}
+  <div class="cash-flow-section">
+    <h3 class="section-header">Cash Flows from Investing Activities</h3>
+    
+    <table class="cashflow-table">
+      <tbody>
+        {%- assign netInvestingCash = 0 -%}
+        
+        {%- if investingActivities and investingActivities.size > 0 -%}
+          {%- for activity in investingActivities -%}
+            {%- if activity.type == "inflow" -%}
+              {%- assign netInvestingCash = netInvestingCash | plus: activity.amount -%}
+            <tr class="inflow">
+              <td class="item-description">{{ activity.description }}</td>
+              <td class="amount">{{ activity.amount | money }}</td>
+            </tr>
+            {%- elsif activity.type == "outflow" -%}
+              {%- assign netInvestingCash = netInvestingCash | minus: activity.amount -%}
+            <tr class="outflow">
+              <td class="item-description">{{ activity.description }}</td>
+              <td class="amount">({{ activity.amount | money }})</td>
+            </tr>
+            {%- else -%}
+              {%- assign netInvestingCash = netInvestingCash | plus: activity.amount -%}
+            <tr>
+              <td class="item-description">{{ activity.description }}</td>
+              <td class="amount">{{ activity.amount | money }}</td>
+            </tr>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- else -%}
+        <tr>
+          <td class="item-description">No investing activities during the period</td>
+          <td class="amount">$0.00</td>
+        </tr>
+        {%- endif -%}
+        
+        <tr class="total-row">
+          <td class="item-description"><strong>Net cash from investing activities</strong></td>
+          <td class="amount"><strong>{{ netInvestingCash | money }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} FINANCING ACTIVITIES SECTION {%- endcomment -%}
+  <div class="cash-flow-section">
+    <h3 class="section-header">Cash Flows from Financing Activities</h3>
+    
+    <table class="cashflow-table">
+      <tbody>
+        {%- assign netFinancingCash = 0 -%}
+        
+        {%- if financingActivities and financingActivities.size > 0 -%}
+          {%- for activity in financingActivities -%}
+            {%- if activity.type == "inflow" -%}
+              {%- assign netFinancingCash = netFinancingCash | plus: activity.amount -%}
+            <tr class="inflow">
+              <td class="item-description">{{ activity.description }}</td>
+              <td class="amount">{{ activity.amount | money }}</td>
+            </tr>
+            {%- elsif activity.type == "outflow" -%}
+              {%- assign netFinancingCash = netFinancingCash | minus: activity.amount -%}
+            <tr class="outflow">
+              <td class="item-description">{{ activity.description }}</td>
+              <td class="amount">({{ activity.amount | money }})</td>
+            </tr>
+            {%- else -%}
+              {%- assign netFinancingCash = netFinancingCash | plus: activity.amount -%}
+            <tr>
+              <td class="item-description">{{ activity.description }}</td>
+              <td class="amount">{{ activity.amount | money }}</td>
+            </tr>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- else -%}
+        <tr>
+          <td class="item-description">No financing activities during the period</td>
+          <td class="amount">$0.00</td>
+        </tr>
+        {%- endif -%}
+        
+        <tr class="total-row">
+          <td class="item-description"><strong>Net cash from financing activities</strong></td>
+          <td class="amount"><strong>{{ netFinancingCash | money }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} NET CHANGE IN CASH {%- endcomment -%}
+  {%- assign netCashChange = netOperatingCash | plus: netInvestingCash | plus: netFinancingCash -%}
+  
+  <div class="cash-flow-section">
+    <table class="cashflow-table">
+      <tbody>
+        <tr class="net-change-row">
+          <td class="item-description"><strong>Net increase/(decrease) in cash held</strong></td>
+          <td class="amount"><strong>{{ netCashChange | money }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} CASH RECONCILIATION {%- endcomment -%}
+  <div class="cash-flow-section">
+    <h3 class="section-header">Reconciliation of Cash</h3>
+    
+    <table class="cashflow-table">
+      <tbody>
+        <tr>
+          <td class="item-description">Cash at beginning of period</td>
+          <td class="amount">{{ cashBalances.opening | money }}</td>
+        </tr>
+        <tr>
+          <td class="item-description">Net increase/(decrease) in cash</td>
+          <td class="amount">{{ netCashChange | money }}</td>
+        </tr>
+        <tr class="total-row">
+          <td class="item-description"><strong>Cash at end of period</strong></td>
+          <td class="amount"><strong>{{ cashBalances.closing | money }}</strong></td>
+        </tr>
+        
+        {%- comment -%} Validation Check {%- endcomment -%}
+        {%- assign calculatedClosing = cashBalances.opening | plus: netCashChange -%}
+        {%- assign difference = cashBalances.closing | minus: calculatedClosing -%}
+        {%- assign absDifference = difference | abs -%}
+        
+        {%- if absDifference > 0.01 -%}
+        <tr class="warning-row">
+          <td colspan="2" class="warning">
+            ⚠ Warning: Cash reconciliation variance of {{ difference | money }}
+          </td>
+        </tr>
+        {%- endif -%}
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} SUMMARY ANALYSIS {%- endcomment -%}
+  <div class="summary-section">
+    <h3>Cash Flow Summary</h3>
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Activity Type</th>
+          <th>Cash Flow</th>
+          <th>% of Total</th>
+          <th>Impact</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Operating Activities</strong></td>
+          <td class="amount">{{ netOperatingCash | money }}</td>
+          <td class="amount">
+            {%- if netCashChange != 0 -%}
+              {%- assign operatingPercent = netOperatingCash | divided_by: netCashChange | abs | times: 100 -%}
+              {{ operatingPercent | round: 1 }}%
+            {%- else -%}
+              N/A
+            {%- endif -%}
+          </td>
+          <td class="impact">
+            {%- if netOperatingCash > 0 -%}
+              <span class="positive">✓ Positive</span>
+            {%- elsif netOperatingCash < 0 -%}
+              <span class="negative">⚠ Negative</span>
+            {%- else -%}
+              <span class="neutral">- Neutral</span>
+            {%- endif -%}
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Investing Activities</strong></td>
+          <td class="amount">{{ netInvestingCash | money }}</td>
+          <td class="amount">
+            {%- if netCashChange != 0 -%}
+              {%- assign investingPercent = netInvestingCash | divided_by: netCashChange | abs | times: 100 -%}
+              {{ investingPercent | round: 1 }}%
+            {%- else -%}
+              N/A
+            {%- endif -%}
+          </td>
+          <td class="impact">
+            {%- if netInvestingCash > 0 -%}
+              <span class="positive">↑ Cash In</span>
+            {%- elsif netInvestingCash < 0 -%}
+              <span class="neutral">↓ Investment</span>
+            {%- else -%}
+              <span class="neutral">- Neutral</span>
+            {%- endif -%}
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Financing Activities</strong></td>
+          <td class="amount">{{ netFinancingCash | money }}</td>
+          <td class="amount">
+            {%- if netCashChange != 0 -%}
+              {%- assign financingPercent = netFinancingCash | divided_by: netCashChange | abs | times: 100 -%}
+              {{ financingPercent | round: 1 }}%
+            {%- else -%}
+              N/A
+            {%- endif -%}
+          </td>
+          <td class="impact">
+            {%- if netFinancingCash > 0 -%}
+              <span class="positive">↑ Funding In</span>
+            {%- elsif netFinancingCash < 0 -%}
+              <span class="neutral">↓ Repayment</span>
+            {%- else -%}
+              <span class="neutral">- Neutral</span>
+            {%- endif -%}
+          </td>
+        </tr>
+        <tr class="total-summary-row">
+          <td><strong>Net Cash Movement</strong></td>
+          <td class="amount"><strong>{{ netCashChange | money }}</strong></td>
+          <td class="amount">100%</td>
+          <td class="impact">
+            {%- if netCashChange > 0 -%}
+              <span class="positive">✓ Increased</span>
+            {%- elsif netCashChange < 0 -%}
+              <span class="negative">⚠ Decreased</span>
+            {%- else -%}
+              <span class="neutral">- No Change</span>
+            {%- endif -%}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} KEY RATIOS {%- endcomment -%}
+  <div class="summary-section">
+    <h3>Cash Flow Metrics</h3>
+    <table class="metrics-table">
+      <tr>
+        <td class="metric-label">Operating Cash Flow Ratio:</td>
+        <td class="metric-value">
+          {%- if netProfit != 0 -%}
+            {%- assign ocfRatio = netOperatingCash | divided_by: netProfit -%}
+            {{ ocfRatio | round: 2 }}
+          {%- else -%}
+            N/A
+          {%- endif -%}
+        </td>
+        <td class="metric-note">(Operating Cash ÷ Net Profit)</td>
+      </tr>
+      <tr>
+        <td class="metric-label">Cash Flow Coverage:</td>
+        <td class="metric-value">
+          {%- assign totalOutflows = 0 -%}
+          {%- for activity in investingActivities -%}
+            {%- if activity.type == "outflow" -%}
+              {%- assign totalOutflows = totalOutflows | plus: activity.amount -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- for activity in financingActivities -%}
+            {%- if activity.type == "outflow" -%}
+              {%- assign totalOutflows = totalOutflows | plus: activity.amount -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if totalOutflows > 0 -%}
+            {%- assign coverage = netOperatingCash | divided_by: totalOutflows -%}
+            {{ coverage | round: 2 }}
+          {%- else -%}
+            N/A
+          {%- endif -%}
+        </td>
+        <td class="metric-note">(Operating Cash ÷ Total Outflows)</td>
+      </tr>
+      <tr>
+        <td class="metric-label">Free Cash Flow:</td>
+        <td class="metric-value">
+          {%- assign freeCashFlow = netOperatingCash | plus: netInvestingCash -%}
+          {{ freeCashFlow | money }}
+        </td>
+        <td class="metric-note">(Operating + Investing Cash Flows)</td>
+      </tr>
+      <tr>
+        <td class="metric-label">Cash Position Change:</td>
+        <td class="metric-value">
+          {%- if cashBalances.opening != 0 -%}
+            {%- assign positionChange = netCashChange | divided_by: cashBalances.opening | times: 100 -%}
+            {{ positionChange | round: 1 }}%
+          {%- else -%}
+            N/A
+          {%- endif -%}
+        </td>
+        <td class="metric-note">(Net Change ÷ Opening Balance × 100)</td>
+      </tr>
+    </table>
+  </div>
+
+  {%- comment -%} CASH FLOW INTERPRETATION {%- endcomment -%}
+  <div class="interpretation-section">
+    <h3>Cash Flow Interpretation Guide</h3>
+    <div class="interpretation-grid">
+      <div class="interpretation-item">
+        <h4>Operating Activities</h4>
+        <p><strong>Positive:</strong> Business generates cash from core operations (healthy)</p>
+        <p><strong>Negative:</strong> Business uses cash for operations (needs attention)</p>
+      </div>
+      <div class="interpretation-item">
+        <h4>Investing Activities</h4>
+        <p><strong>Positive:</strong> Cash from asset sales or investment returns</p>
+        <p><strong>Negative:</strong> Cash used for growth/expansion (can be positive signal)</p>
+      </div>
+      <div class="interpretation-item">
+        <h4>Financing Activities</h4>
+        <p><strong>Positive:</strong> Cash from loans or equity injections</p>
+        <p><strong>Negative:</strong> Debt repayment or dividend payments</p>
+      </div>
+      <div class="interpretation-item">
+        <h4>Overall Position</h4>
+        <p><strong>Increasing Cash:</strong> Strong financial position</p>
+        <p><strong>Decreasing Cash:</strong> Monitor liquidity carefully</p>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Notes Section {%- endcomment -%}
+  {%- if notes and notes.size > 0 -%}
+  <div class="notes-section">
+    <h3>Notes to Cash Flow Statement</h3>
+    <ol class="notes-list">
+      {%- for note in notes -%}
+      <li>{{ note }}</li>
+      {%- endfor -%}
+    </ol>
+  </div>
+  {%- endif -%}
+
+</div>
+
+<div class="document-footer">
+  <p class="disclaimer">
+    This Cash Flow Statement has been prepared for {{ client.name }} for the period 
+    {{ client.periodStart | date: "%d %B %Y" }} to {{ client.periodEnd | date: "%d %B %Y" }}.
+    The statement shows the cash movements from operating, investing, and financing activities.
+  </p>
+  <p class="disclaimer">
+    <strong>DRAFT - For Review Purposes Only</strong>
+  </p>
+</div>
+
+<style>
+  .cash-flow-statement {
+    margin: 20px 0;
+  }
+
+  .method-note {
+    font-size: 12px;
+    color: #7f8c8d;
+    font-style: italic;
+  }
+
+  .section-header {
+    font-size: 16px;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-top: 25px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    background-color: #ecf0f1;
+    border-left: 4px solid #3498db;
+  }
+
+  .cash-flow-section {
+    margin: 20px 0;
+  }
+
+  .cashflow-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 11px;
+  }
+
+  .cashflow-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .item-description {
+    width: 70%;
+  }
+
+  .item-description.indent {
+    padding-left: 30px;
+    font-size: 10.5px;
+  }
+
+  .amount {
+    text-align: right;
+    font-family: 'Courier New', monospace;
+    width: 30%;
+  }
+
+  .starting-row {
+    background-color: #fff9e6;
+    font-weight: bold;
+    font-size: 11.5px;
+  }
+
+  .subsection-header-row {
+    background-color: #f8f9fa;
+    font-size: 11px;
+    padding-top: 10px;
+  }
+
+  .subsection-header-row td {
+    padding-top: 15px;
+    padding-bottom: 5px;
+  }
+
+  .inflow {
+    color: #27ae60;
+  }
+
+  .outflow {
+    color: #e74c3c;
+  }
+
+  .total-row {
+    background-color: #e9ecef;
+    font-weight: bold;
+    font-size: 12px;
+    border-top: 2px solid #adb5bd;
+    border-bottom: 2px solid #adb5bd;
+  }
+
+  .net-change-row {
+    background-color: #3498db;
+    color: white;
+    font-weight: bold;
+    font-size: 13px;
+  }
+
+  .net-change-row .amount {
+    color: white;
+  }
+
+  .warning-row {
+    background-color: #fff3cd;
+  }
+
+  .warning {
+    color: #856404;
+    font-weight: bold;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .summary-section {
+    margin: 25px 0;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .summary-section h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    font-size: 15px;
+  }
+
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  .summary-table th {
+    background-color: #34495e;
+    color: white;
+    padding: 10px;
+    text-align: left;
+    font-weight: bold;
+  }
+
+  .summary-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .impact {
+    text-align: center;
+  }
+
+  .positive {
+    color: #27ae60;
+    font-weight: bold;
+  }
+
+  .negative {
+    color: #e74c3c;
+    font-weight: bold;
+  }
+
+  .neutral {
+    color: #7f8c8d;
+  }
+
+  .total-summary-row {
+    background-color: #34495e;
+    color: white;
+    font-weight: bold;
+  }
+
+  .total-summary-row .amount {
+    color: white;
+  }
+
+  .total-summary-row .impact span {
+    color: white;
+  }
+
+  .metrics-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  .metrics-table td {
+    padding: 8px;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .metric-label {
+    font-weight: bold;
+    width: 35%;
+  }
+
+  .metric-value {
+    text-align: right;
+    font-family: 'Courier New', monospace;
+    width: 20%;
+    font-weight: bold;
+    color: #2c3e50;
+  }
+
+  .metric-note {
+    font-style: italic;
+    color: #6c757d;
+    font-size: 10px;
+    width: 45%;
+  }
+
+  .interpretation-section {
+    margin: 25px 0;
+    padding: 20px;
+    background-color: #e8f5e9;
+    border-radius: 8px;
+  }
+
+  .interpretation-section h3 {
+    color: #1b5e20;
+    margin-bottom: 15px;
+    font-size: 15px;
+  }
+
+  .interpretation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  .interpretation-item {
+    background-color: white;
+    padding: 15px;
+    border-radius: 5px;
+    border-left: 3px solid #4caf50;
+  }
+
+  .interpretation-item h4 {
+    color: #2c3e50;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .interpretation-item p {
+    font-size: 10px;
+    margin: 5px 0;
+    line-height: 1.5;
+  }
+
+  .notes-section {
+    margin: 25px 0;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .notes-section h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+
+  .notes-list {
+    margin: 0;
+    padding-left: 25px;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .notes-list li {
+    margin-bottom: 10px;
+  }
+
+  @media print {
+    .section-header {
+      page-break-after: avoid;
+    }
+    
+    .cash-flow-section {
+      page-break-inside: avoid;
+    }
+    
+    .summary-section {
+      page-break-inside: avoid;
+    }
+    
+    .interpretation-section {
+      page-break-inside: avoid;
+    }
+    
+    .interpretation-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+{% endblock %}
+

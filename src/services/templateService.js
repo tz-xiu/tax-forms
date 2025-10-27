@@ -35,6 +35,33 @@ class TemplateService {
   }
 
   /**
+   * Render Balance Sheet template
+   * @param {Object} data - Balance Sheet data from dataMapper
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderBalanceSheet(data) {
+    return await templateEngine.render('balancesheet', data);
+  }
+
+  /**
+   * Render Tax Reconciliation Statement template
+   * @param {Object} data - Tax Reconciliation data from dataMapper
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderTaxReconciliation(data) {
+    return await templateEngine.render('taxreconciliation', data);
+  }
+
+  /**
+   * Render Cash Flow Statement template
+   * @param {Object} data - Cash Flow data from dataMapper
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderCashFlow(data) {
+    return await templateEngine.render('cashflow', data);
+  }
+
+  /**
    * Add watermark to HTML content
    * @param {string} html - Original HTML
    * @param {string} watermarkText - Watermark text (default: DRAFT)
@@ -89,7 +116,7 @@ class TemplateService {
 
   /**
    * Generate document from CSV data
-   * @param {string} documentType - Type of document (bas, depreciation, profitloss)
+   * @param {string} documentType - Type of document (bas, depreciation, profitloss, balancesheet, taxreconciliation, cashflow)
    * @param {Object} data - Mapped data from dataMapper
    * @param {boolean} includeDraftWatermark - Whether to add DRAFT watermark
    * @returns {Promise<string>} Rendered HTML with watermark
@@ -106,6 +133,15 @@ class TemplateService {
       break;
     case 'profitloss':
       html = await this.renderProfitLoss(data);
+      break;
+    case 'balancesheet':
+      html = await this.renderBalanceSheet(data);
+      break;
+    case 'taxreconciliation':
+      html = await this.renderTaxReconciliation(data);
+      break;
+    case 'cashflow':
+      html = await this.renderCashFlow(data);
       break;
     default:
       throw new Error(`Unknown document type: ${documentType}`);
@@ -125,7 +161,7 @@ class TemplateService {
    * @returns {boolean} True if template exists
    */
   hasTemplate(documentType) {
-    const validTypes = ['bas', 'depreciation', 'profitloss'];
+    const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow'];
     return validTypes.includes(documentType);
   }
 

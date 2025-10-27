@@ -1,0 +1,56 @@
+section,category,code,description,amount,type,notes
+client_info,identity,name,Sample Company Pty Ltd,,,
+client_info,identity,abn,12345678901,,,
+client_info,dates,periodStart,2023-07-01,,,Financial year start
+client_info,dates,periodEnd,2024-06-30,,,Financial year end
+client_info,method,method,Indirect,,,Indirect method - reconciles from net profit
+
+# Starting Position
+operating,profit,NET_PROFIT,Net Profit for the Period,94000,,From P&L statement
+
+# Operating Activities - Non-Cash Adjustments
+operating,adjustments,ADJ_DEP,Depreciation & Amortisation,18000,,Non-cash expense
+operating,adjustments,ADJ_LOSS,Loss on Sale of Assets,3500,,Asset disposal loss
+operating,adjustments,ADJ_PROV,Increase in Provisions,5000,,Annual leave & LSL
+operating,adjustments,ADJ_BAD,Bad Debts Written Off,1200,,Uncollectable debts
+operating,adjustments,ADJ_INT,Interest Expense,8500,,Loan interest
+
+# Operating Activities - Working Capital Changes
+operating,working_capital,WC_DEBT,Decrease/(Increase) in Trade Debtors,-13000,,More credit sales
+operating,working_capital,WC_INV,Decrease/(Increase) in Inventory,-7000,,Stock buildup
+operating,working_capital,WC_PREP,Decrease/(Increase) in Prepayments,-700,,Insurance prepaid
+operating,working_capital,WC_GST,Decrease/(Increase) in GST Receivable,-2300,,GST refund increased
+operating,working_capital,WC_CRED,Increase/(Decrease) in Trade Creditors,8000,,Extended payment terms
+operating,working_capital,WC_GST_PAY,Increase/(Decrease) in GST Payable,-2500,,GST paid
+operating,working_capital,WC_PAYG,Increase/(Decrease) in PAYG Payable,1300,,PAYG withholding
+operating,working_capital,WC_ACC,Increase/(Decrease) in Accruals,2500,,Accrued expenses
+
+# Investing Activities
+investing,property,INV_LAND_SALE,Proceeds from Sale of Land,0,inflow,No land sales
+investing,equipment,INV_PLANT_PURCH,Purchase of Plant & Equipment,-17000,outflow,New machinery
+investing,equipment,INV_VEHICLE_PURCH,Purchase of Motor Vehicles,-20000,outflow,Replacement vehicle
+investing,equipment,INV_EQUIP_SALE,Proceeds from Sale of Equipment,2500,inflow,Old equipment sold
+investing,intangible,INV_PATENT_PURCH,Purchase of Patents,-0,outflow,No intangible purchases
+investing,investments,INV_SHARES_PURCH,Purchase of Investments,0,outflow,No investment purchases
+investing,investments,INV_SHARES_SALE,Proceeds from Sale of Investments,0,inflow,No investment sales
+
+# Financing Activities
+financing,loans,FIN_LOAN_DRAWDOWN,Proceeds from Bank Loan,0,inflow,No new loans
+financing,loans,FIN_LOAN_REPAY,Repayment of Bank Loan,-25000,outflow,Principal repayment
+financing,loans,FIN_OVERDRAFT,Decrease in Overdraft,-5000,outflow,Overdraft cleared
+financing,equity,FIN_CAPITAL,Capital Contributed,0,inflow,No new capital
+financing,equity,FIN_DIVIDEND,Dividends Paid,0,outflow,No dividends paid
+financing,director,FIN_DIR_LOAN,Increase in Director's Loan,5000,inflow,Director funding
+financing,interest,FIN_INTEREST,Interest Paid,-8500,outflow,Loan interest paid
+
+# Cash Balances
+cash,opening,CASH_OPEN,Opening Cash Balance,95000,,Cash at 1 July 2023
+cash,closing,CASH_CLOSE,Closing Cash Balance,125000,,Cash at 30 June 2024
+
+# Notes
+notes,1,NOTE1,Cash flows are presented using the indirect method,,,
+notes,2,NOTE2,Cash includes cash on hand and at bank balances,,,
+notes,3,NOTE3,Interest paid is classified as operating activity under AASB 107,,,
+notes,4,NOTE4,No non-cash investing and financing activities occurred during the period,,,
+notes,5,NOTE5,The company maintains no bank overdraft facility as at 30 June 2024,,,
+

@@ -577,6 +577,449 @@ class DataMapper {
     // Default to current year
     return new Date().getFullYear().toString();
   }
+
+  /**
+   * Map CSV data to Balance Sheet template
+   * @param {Object} hierarchicalData - Parsed CSV data
+   * @returns {Object} Balance Sheet-specific data structure
+   */
+  mapToBalanceSheet(hierarchicalData) {
+    const clientInfo = this.extractBalanceSheetClientInfo(hierarchicalData);
+    const currentAssets = this.extractBalanceSheetItems(hierarchicalData, 'current_assets');
+    const nonCurrentAssets = this.extractBalanceSheetItems(hierarchicalData, 'non_current_assets');
+    const currentLiabilities = this.extractBalanceSheetItems(hierarchicalData, 'current_liabilities');
+    const nonCurrentLiabilities = this.extractBalanceSheetItems(hierarchicalData, 'non_current_liabilities');
+    const equity = this.extractBalanceSheetItems(hierarchicalData, 'equity');
+
+    return {
+      client: clientInfo,
+      currentAssets,
+      nonCurrentAssets,
+      currentLiabilities,
+      nonCurrentLiabilities,
+      equity,
+      generatedDate: new Date().toISOString(),
+      documentType: 'Balance Sheet'
+    };
+  }
+
+  /**
+   * Extract client info for Balance Sheet
+   * @param {Object} data - Hierarchical data
+   * @returns {Object} Client information with dates
+   */
+  extractBalanceSheetClientInfo(data) {
+    const info = this.extractClientInfo(data);
+    const clientSection = data.client_info || data.client || {};
+    
+    if (clientSection.dates) {
+      info.reportDate = clientSection.dates.reportDate?.description || clientSection.dates.reportDate || new Date().toISOString().split('T')[0];
+      info.priorDate = clientSection.dates.priorDate?.description || clientSection.dates.priorDate || null;
+    }
+
+    return info;
+  }
+
+  /**
+   * Extract Balance Sheet line items
+   * @param {Object} data - Hierarchical data
+   * @param {string} section - Section name
+   * @returns {Array} Array of line items
+   */
+  extractBalanceSheetItems(data, section) {
+    const items = [];
+    const sectionData = data[section];
+
+    if (!sectionData) {
+      return items;
+    }
+
+    for (const category in sectionData) {
+      const categoryData = sectionData[category];
+      
+      if (typeof categoryData === 'object') {
+        for (const code in categoryData) {
+          const item = categoryData[code];
+          if (item && typeof item === 'object' && item.description) {
+            items.push({
+              code,
+              description: item.description,
+              amount: parseFloat(item.amount) || 0,
+              priorAmount: parseFloat(item.priorAmount) || 0,
+              category
+            });
+          }
+        }
+      }
+    }
+
+    return items;
+  }
+
+  /**
+   * Map CSV data to Tax Reconciliation Statement template
+   * @param {Object} hierarchicalData - Parsed CSV data
+   * @returns {Object} Tax Reconciliation-specific data structure
+   */
+  mapToTaxReconciliation(hierarchicalData) {
+    const clientInfo = this.extractTaxReconClientInfo(hierarchicalData);
+    const accountingProfit = this.extractAccountingProfit(hierarchicalData);
+    const additionsToIncome = this.extractTaxReconItems(hierarchicalData, 'additions');
+    const deductionsFromIncome = this.extractTaxReconItems(hierarchicalData, 'deductions');
+    const taxLosses = this.extractTaxLosses(hierarchicalData);
+    const taxCalculation = this.extractTaxCalculation(hierarchicalData);
+    const frankingCredits = this.extractFrankingCredits(hierarchicalData);
+    const notes = this.extractNotes(hierarchicalData);
+
+    return {
+      client: clientInfo,
+      accountingProfit,
+      additionsToIncome,
+      deductionsFromIncome,
+      taxLosses,
+      taxCalculation,
+      frankingCredits,
+      notes,
+      generatedDate: new Date().toISOString(),
+      documentType: 'Tax Reconciliation Statement'
+    };
+  }
+
+  /**
+   * Extract client info for Tax Reconciliation
+   * @param {Object} data - Hierarchical data
+   * @returns {Object} Client information
+   */
+  extractTaxReconClientInfo(data) {
+    const info = this.extractClientInfo(data);
+    const clientSection = data.client_info || data.client || {};
+    
+    if (clientSection.dates) {
+      info.taxYear = clientSection.dates.taxYear?.description || clientSection.dates.taxYear || new Date().getFullYear().toString();
+    }
+    
+    if (clientSection.type) {
+      info.entityType = clientSection.type.entityType?.description || clientSection.type.entityType || 'Company';
+    }
+
+    return info;
+  }
+
+  /**
+   * Extract accounting profit
+   * @param {Object} data - Hierarchical data
+   * @returns {number} Accounting profit
+   */
+  extractAccountingProfit(data) {
+    const accountingSection = data.accounting;
+    if (accountingSection && accountingSection.profit && accountingSection.profit.NET_PROFIT) {
+      return parseFloat(accountingSection.profit.NET_PROFIT.amount) || 0;
+    }
+    return 0;
+  }
+
+  /**
+   * Extract tax reconciliation items (additions or deductions)
+   * @param {Object} data - Hierarchical data
+   * @param {string} section - Section name
+   * @returns {Array} Array of items
+   */
+  extractTaxReconItems(data, section) {
+    const items = [];
+    const sectionData = data[section];
+
+    if (!sectionData) {
+      return items;
+    }
+
+    for (const category in sectionData) {
+      const categoryData = sectionData[category];
+      
+      if (typeof categoryData === 'object') {
+        for (const code in categoryData) {
+          const item = categoryData[code];
+          if (item && typeof item === 'object' && item.description) {
+            items.push({
+              code,
+              description: item.description,
+              amount: parseFloat(item.amount) || 0,
+              reference: item.reference || ''
+            });
+          }
+        }
+      }
+    }
+
+    return items;
+  }
+
+  /**
+   * Extract tax losses information
+   * @param {Object} data - Hierarchical data
+   * @returns {Object|null} Tax losses
+   */
+  extractTaxLosses(data) {
+    const taxLossesSection = data.tax_losses;
+    if (!taxLossesSection) {
+      return null;
+    }
+
+    return {
+      priorYearLosses: this.extractFieldAmount(taxLossesSection, 'prior', 'LOSS_PRIOR'),
+      currentYearLosses: this.extractFieldAmount(taxLossesSection, 'current', 'LOSS_CURRENT'),
+      lossesApplied: this.extractFieldAmount(taxLossesSection, 'applied', 'LOSS_APPLIED'),
+      carryForward: this.extractFieldAmount(taxLossesSection, 'carry', 'LOSS_CARRY')
+    };
+  }
+
+  /**
+   * Extract tax calculation details
+   * @param {Object} data - Hierarchical data
+   * @returns {Object|null} Tax calculation
+   */
+  extractTaxCalculation(data) {
+    const taxCalcSection = data.tax_calc;
+    if (!taxCalcSection) {
+      return null;
+    }
+
+    const offsets = [];
+    const offsetsSection = data.tax_offsets;
+    if (offsetsSection && offsetsSection.offset) {
+      for (const code in offsetsSection.offset) {
+        const offset = offsetsSection.offset[code];
+        if (offset && offset.description && code !== 'OFFSET_TOTAL') {
+          offsets.push({
+            description: offset.description,
+            amount: parseFloat(offset.amount) || 0,
+            reference: offset.reference || ''
+          });
+        }
+      }
+    }
+
+    return {
+      taxableIncome: this.extractFieldAmount(taxCalcSection, 'taxable_final', 'TAXABLE_FINAL'),
+      taxRate: this.extractFieldAmount(taxCalcSection, 'rate', 'TAX_RATE'),
+      taxPayable: this.extractFieldAmount(taxCalcSection, 'payable', 'TAX_BASE'),
+      offsets,
+      netTax: this.extractFieldAmount(data.tax_net, 'payable', 'NET_TAX')
+    };
+  }
+
+  /**
+   * Extract franking credits
+   * @param {Object} data - Hierarchical data
+   * @returns {Object|null} Franking credits
+   */
+  extractFrankingCredits(data) {
+    const frankingSection = data.franking;
+    if (!frankingSection) {
+      return null;
+    }
+
+    return {
+      amount: this.extractFieldAmount(frankingSection, 'received', 'FRANK_REC'),
+      refundable: this.extractFieldAmount(frankingSection, 'refundable', 'FRANK_REF')
+    };
+  }
+
+  /**
+   * Extract notes from data
+   * @param {Object} data - Hierarchical data
+   * @returns {Array} Array of notes
+   */
+  extractNotes(data) {
+    const notes = [];
+    const notesSection = data.notes;
+    
+    if (!notesSection) {
+      return notes;
+    }
+
+    for (const key in notesSection) {
+      const noteData = notesSection[key];
+      if (typeof noteData === 'object') {
+        for (const code in noteData) {
+          const note = noteData[code];
+          if (note && note.description) {
+            notes.push(note.description);
+          }
+        }
+      }
+    }
+
+    return notes;
+  }
+
+  /**
+   * Extract field amount from section
+   * @param {Object} section - Section data
+   * @param {string} category - Category name
+   * @param {string} code - Code name
+   * @returns {number} Amount
+   */
+  extractFieldAmount(section, category, code) {
+    if (!section || !section[category] || !section[category][code]) {
+      return 0;
+    }
+    return parseFloat(section[category][code].amount) || 0;
+  }
+
+  /**
+   * Map CSV data to Cash Flow Statement template
+   * @param {Object} hierarchicalData - Parsed CSV data
+   * @returns {Object} Cash Flow-specific data structure
+   */
+  mapToCashFlow(hierarchicalData) {
+    const clientInfo = this.extractCashFlowClientInfo(hierarchicalData);
+    const netProfit = this.extractNetProfit(hierarchicalData);
+    const operatingActivities = this.extractOperatingActivities(hierarchicalData);
+    const investingActivities = this.extractCashFlowActivities(hierarchicalData, 'investing');
+    const financingActivities = this.extractCashFlowActivities(hierarchicalData, 'financing');
+    const cashBalances = this.extractCashBalances(hierarchicalData);
+    const notes = this.extractNotes(hierarchicalData);
+
+    return {
+      client: clientInfo,
+      netProfit,
+      operatingActivities,
+      investingActivities,
+      financingActivities,
+      cashBalances,
+      notes,
+      generatedDate: new Date().toISOString(),
+      documentType: 'Cash Flow Statement'
+    };
+  }
+
+  /**
+   * Extract client info for Cash Flow Statement
+   * @param {Object} data - Hierarchical data
+   * @returns {Object} Client information
+   */
+  extractCashFlowClientInfo(data) {
+    const info = this.extractClientInfo(data);
+    const clientSection = data.client_info || data.client || {};
+    
+    if (clientSection.dates) {
+      info.periodStart = clientSection.dates.periodStart?.description || clientSection.dates.periodStart || '';
+      info.periodEnd = clientSection.dates.periodEnd?.description || clientSection.dates.periodEnd || '';
+    }
+    
+    if (clientSection.method) {
+      info.method = clientSection.method.method?.description || clientSection.method.method || 'Indirect';
+    }
+
+    return info;
+  }
+
+  /**
+   * Extract net profit for cash flow
+   * @param {Object} data - Hierarchical data
+   * @returns {number} Net profit
+   */
+  extractNetProfit(data) {
+    const operatingSection = data.operating;
+    if (operatingSection && operatingSection.profit && operatingSection.profit.NET_PROFIT) {
+      return parseFloat(operatingSection.profit.NET_PROFIT.amount) || 0;
+    }
+    return 0;
+  }
+
+  /**
+   * Extract operating activities
+   * @param {Object} data - Hierarchical data
+   * @returns {Object} Operating activities
+   */
+  extractOperatingActivities(data) {
+    const operatingSection = data.operating;
+    if (!operatingSection) {
+      return { adjustments: [], workingCapitalChanges: [] };
+    }
+
+    const adjustments = [];
+    const workingCapitalChanges = [];
+
+    // Extract adjustments
+    if (operatingSection.adjustments) {
+      for (const code in operatingSection.adjustments) {
+        const item = operatingSection.adjustments[code];
+        if (item && item.description) {
+          adjustments.push({
+            description: item.description,
+            amount: parseFloat(item.amount) || 0
+          });
+        }
+      }
+    }
+
+    // Extract working capital changes
+    if (operatingSection.working_capital) {
+      for (const code in operatingSection.working_capital) {
+        const item = operatingSection.working_capital[code];
+        if (item && item.description) {
+          workingCapitalChanges.push({
+            description: item.description,
+            amount: parseFloat(item.amount) || 0
+          });
+        }
+      }
+    }
+
+    return { adjustments, workingCapitalChanges };
+  }
+
+  /**
+   * Extract cash flow activities (investing or financing)
+   * @param {Object} data - Hierarchical data
+   * @param {string} section - Section name
+   * @returns {Array} Array of activities
+   */
+  extractCashFlowActivities(data, section) {
+    const activities = [];
+    const sectionData = data[section];
+
+    if (!sectionData) {
+      return activities;
+    }
+
+    for (const category in sectionData) {
+      const categoryData = sectionData[category];
+      
+      if (typeof categoryData === 'object') {
+        for (const code in categoryData) {
+          const item = categoryData[code];
+          if (item && typeof item === 'object' && item.description) {
+            activities.push({
+              description: item.description,
+              amount: parseFloat(item.amount) || 0,
+              type: item.type || 'outflow'
+            });
+          }
+        }
+      }
+    }
+
+    return activities;
+  }
+
+  /**
+   * Extract cash balances
+   * @param {Object} data - Hierarchical data
+   * @returns {Object} Cash balances
+   */
+  extractCashBalances(data) {
+    const cashSection = data.cash;
+    if (!cashSection) {
+      return { opening: 0, closing: 0 };
+    }
+
+    return {
+      opening: this.extractFieldAmount(cashSection, 'opening', 'CASH_OPEN'),
+      closing: this.extractFieldAmount(cashSection, 'closing', 'CASH_CLOSE')
+    };
+  }
 }
 
 module.exports = new DataMapper();

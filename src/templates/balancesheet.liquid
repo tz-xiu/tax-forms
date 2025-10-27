@@ -1,0 +1,661 @@
+{% comment %}
+==========================================
+BALANCE SHEET TEMPLATE
+==========================================
+Purpose: Generate a comprehensive Balance Sheet (Statement of Financial Position)
+showing assets, liabilities, and equity at a specific date.
+
+Template Logic:
+- Displays current and non-current assets
+- Shows current and non-current liabilities
+- Calculates total equity
+- Ensures accounting equation: Assets = Liabilities + Equity
+- Supports comparative period (prior year)
+- Professional formatting for financial reporting
+
+Data Structure Expected:
+- client: { name, abn, reportDate, priorDate }
+- currentAssets: [ { code, description, amount, priorAmount } ]
+- nonCurrentAssets: [ { code, description, amount, priorAmount } ]
+- currentLiabilities: [ { code, description, amount, priorAmount } ]
+- nonCurrentLiabilities: [ { code, description, amount, priorAmount } ]
+- equity: [ { code, description, amount, priorAmount } ]
+
+Filters Used:
+- money: Formats currency (e.g., 45000 → "$45,000.00")
+- date: Formats dates
+- abs: Absolute value for negative amounts
+==========================================
+{% endcomment %}
+
+{% layout "_base.liquid" %}
+
+{% block title %}Balance Sheet - {{ client.name }}{% endblock %}
+
+{% block content %}
+
+<div class="document-header">
+  <h1>Balance Sheet</h1>
+  <h2>Statement of Financial Position</h2>
+  <p class="company-name">{{ client.name }}</p>
+  <p class="company-abn">ABN: {{ client.abn }}</p>
+  <p class="report-date">As at {{ client.reportDate | date: "%d %B %Y" }}</p>
+</div>
+
+<div class="balance-sheet">
+  
+  {%- comment -%} Initialize totals {%- endcomment -%}
+  {%- assign totalCurrentAssets = 0 -%}
+  {%- assign totalNonCurrentAssets = 0 -%}
+  {%- assign totalCurrentLiabilities = 0 -%}
+  {%- assign totalNonCurrentLiabilities = 0 -%}
+  {%- assign totalEquity = 0 -%}
+  
+  {%- assign priorTotalCurrentAssets = 0 -%}
+  {%- assign priorTotalNonCurrentAssets = 0 -%}
+  {%- assign priorTotalCurrentLiabilities = 0 -%}
+  {%- assign priorTotalNonCurrentLiabilities = 0 -%}
+  {%- assign priorTotalEquity = 0 -%}
+
+  {%- comment -%} ASSETS SECTION {%- endcomment -%}
+  <h3 class="section-header">ASSETS</h3>
+  
+  {%- comment -%} Current Assets {%- endcomment -%}
+  <div class="subsection">
+    <h4 class="subsection-header">Current Assets</h4>
+    <table class="financial-table">
+      <thead>
+        <tr>
+          <th class="description-col">Account</th>
+          <th class="description-col">Description</th>
+          <th class="amount-col">{{ client.reportDate | date: "%Y" }}</th>
+          {%- if client.priorDate -%}
+          <th class="amount-col">{{ client.priorDate | date: "%Y" }}</th>
+          {%- endif -%}
+        </tr>
+      </thead>
+      <tbody>
+        {%- for asset in currentAssets -%}
+          {%- assign totalCurrentAssets = totalCurrentAssets | plus: asset.amount -%}
+          {%- if client.priorDate -%}
+            {%- assign priorTotalCurrentAssets = priorTotalCurrentAssets | plus: asset.priorAmount -%}
+          {%- endif -%}
+        <tr>
+          <td class="account-code">{{ asset.code }}</td>
+          <td class="description">{{ asset.description }}</td>
+          <td class="amount">{{ asset.amount | money }}</td>
+          {%- if client.priorDate -%}
+          <td class="amount">{{ asset.priorAmount | money }}</td>
+          {%- endif -%}
+        </tr>
+        {%- endfor -%}
+        <tr class="subtotal-row">
+          <td colspan="2"><strong>Total Current Assets</strong></td>
+          <td class="amount"><strong>{{ totalCurrentAssets | money }}</strong></td>
+          {%- if client.priorDate -%}
+          <td class="amount"><strong>{{ priorTotalCurrentAssets | money }}</strong></td>
+          {%- endif -%}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} Non-Current Assets {%- endcomment -%}
+  <div class="subsection">
+    <h4 class="subsection-header">Non-Current Assets</h4>
+    <table class="financial-table">
+      <thead>
+        <tr>
+          <th class="description-col">Account</th>
+          <th class="description-col">Description</th>
+          <th class="amount-col">{{ client.reportDate | date: "%Y" }}</th>
+          {%- if client.priorDate -%}
+          <th class="amount-col">{{ client.priorDate | date: "%Y" }}</th>
+          {%- endif -%}
+        </tr>
+      </thead>
+      <tbody>
+        {%- for asset in nonCurrentAssets -%}
+          {%- assign totalNonCurrentAssets = totalNonCurrentAssets | plus: asset.amount -%}
+          {%- if client.priorDate -%}
+            {%- assign priorTotalNonCurrentAssets = priorTotalNonCurrentAssets | plus: asset.priorAmount -%}
+          {%- endif -%}
+        <tr>
+          <td class="account-code">{{ asset.code }}</td>
+          <td class="description">{{ asset.description }}</td>
+          <td class="amount">{{ asset.amount | money }}</td>
+          {%- if client.priorDate -%}
+          <td class="amount">{{ asset.priorAmount | money }}</td>
+          {%- endif -%}
+        </tr>
+        {%- endfor -%}
+        <tr class="subtotal-row">
+          <td colspan="2"><strong>Total Non-Current Assets</strong></td>
+          <td class="amount"><strong>{{ totalNonCurrentAssets | money }}</strong></td>
+          {%- if client.priorDate -%}
+          <td class="amount"><strong>{{ priorTotalNonCurrentAssets | money }}</strong></td>
+          {%- endif -%}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} Total Assets {%- endcomment -%}
+  {%- assign totalAssets = totalCurrentAssets | plus: totalNonCurrentAssets -%}
+  {%- assign priorTotalAssets = priorTotalCurrentAssets | plus: priorTotalNonCurrentAssets -%}
+  
+  <table class="financial-table total-row-table">
+    <tr class="total-row">
+      <td colspan="2"><strong>TOTAL ASSETS</strong></td>
+      <td class="amount"><strong>{{ totalAssets | money }}</strong></td>
+      {%- if client.priorDate -%}
+      <td class="amount"><strong>{{ priorTotalAssets | money }}</strong></td>
+      {%- endif -%}
+    </tr>
+  </table>
+
+  {%- comment -%} LIABILITIES SECTION {%- endcomment -%}
+  <h3 class="section-header">LIABILITIES</h3>
+  
+  {%- comment -%} Current Liabilities {%- endcomment -%}
+  <div class="subsection">
+    <h4 class="subsection-header">Current Liabilities</h4>
+    <table class="financial-table">
+      <thead>
+        <tr>
+          <th class="description-col">Account</th>
+          <th class="description-col">Description</th>
+          <th class="amount-col">{{ client.reportDate | date: "%Y" }}</th>
+          {%- if client.priorDate -%}
+          <th class="amount-col">{{ client.priorDate | date: "%Y" }}</th>
+          {%- endif -%}
+        </tr>
+      </thead>
+      <tbody>
+        {%- for liability in currentLiabilities -%}
+          {%- assign totalCurrentLiabilities = totalCurrentLiabilities | plus: liability.amount -%}
+          {%- if client.priorDate -%}
+            {%- assign priorTotalCurrentLiabilities = priorTotalCurrentLiabilities | plus: liability.priorAmount -%}
+          {%- endif -%}
+        <tr>
+          <td class="account-code">{{ liability.code }}</td>
+          <td class="description">{{ liability.description }}</td>
+          <td class="amount">{{ liability.amount | money }}</td>
+          {%- if client.priorDate -%}
+          <td class="amount">{{ liability.priorAmount | money }}</td>
+          {%- endif -%}
+        </tr>
+        {%- endfor -%}
+        <tr class="subtotal-row">
+          <td colspan="2"><strong>Total Current Liabilities</strong></td>
+          <td class="amount"><strong>{{ totalCurrentLiabilities | money }}</strong></td>
+          {%- if client.priorDate -%}
+          <td class="amount"><strong>{{ priorTotalCurrentLiabilities | money }}</strong></td>
+          {%- endif -%}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} Non-Current Liabilities {%- endcomment -%}
+  <div class="subsection">
+    <h4 class="subsection-header">Non-Current Liabilities</h4>
+    <table class="financial-table">
+      <thead>
+        <tr>
+          <th class="description-col">Account</th>
+          <th class="description-col">Description</th>
+          <th class="amount-col">{{ client.reportDate | date: "%Y" }}</th>
+          {%- if client.priorDate -%}
+          <th class="amount-col">{{ client.priorDate | date: "%Y" }}</th>
+          {%- endif -%}
+        </tr>
+      </thead>
+      <tbody>
+        {%- for liability in nonCurrentLiabilities -%}
+          {%- assign totalNonCurrentLiabilities = totalNonCurrentLiabilities | plus: liability.amount -%}
+          {%- if client.priorDate -%}
+            {%- assign priorTotalNonCurrentLiabilities = priorTotalNonCurrentLiabilities | plus: liability.priorAmount -%}
+          {%- endif -%}
+        <tr>
+          <td class="account-code">{{ liability.code }}</td>
+          <td class="description">{{ liability.description }}</td>
+          <td class="amount">{{ liability.amount | money }}</td>
+          {%- if client.priorDate -%}
+          <td class="amount">{{ liability.priorAmount | money }}</td>
+          {%- endif -%}
+        </tr>
+        {%- endfor -%}
+        <tr class="subtotal-row">
+          <td colspan="2"><strong>Total Non-Current Liabilities</strong></td>
+          <td class="amount"><strong>{{ totalNonCurrentLiabilities | money }}</strong></td>
+          {%- if client.priorDate -%}
+          <td class="amount"><strong>{{ priorTotalNonCurrentLiabilities | money }}</strong></td>
+          {%- endif -%}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} Total Liabilities {%- endcomment -%}
+  {%- assign totalLiabilities = totalCurrentLiabilities | plus: totalNonCurrentLiabilities -%}
+  {%- assign priorTotalLiabilities = priorTotalCurrentLiabilities | plus: priorTotalNonCurrentLiabilities -%}
+  
+  <table class="financial-table total-row-table">
+    <tr class="total-row">
+      <td colspan="2"><strong>TOTAL LIABILITIES</strong></td>
+      <td class="amount"><strong>{{ totalLiabilities | money }}</strong></td>
+      {%- if client.priorDate -%}
+      <td class="amount"><strong>{{ priorTotalLiabilities | money }}</strong></td>
+      {%- endif -%}
+    </tr>
+  </table>
+
+  {%- comment -%} NET ASSETS {%- endcomment -%}
+  {%- assign netAssets = totalAssets | minus: totalLiabilities -%}
+  {%- assign priorNetAssets = priorTotalAssets | minus: priorTotalLiabilities -%}
+  
+  <table class="financial-table total-row-table">
+    <tr class="net-assets-row">
+      <td colspan="2"><strong>NET ASSETS</strong></td>
+      <td class="amount"><strong>{{ netAssets | money }}</strong></td>
+      {%- if client.priorDate -%}
+      <td class="amount"><strong>{{ priorNetAssets | money }}</strong></td>
+      {%- endif -%}
+    </tr>
+  </table>
+
+  {%- comment -%} EQUITY SECTION {%- endcomment -%}
+  <h3 class="section-header">EQUITY</h3>
+  
+  <div class="subsection">
+    <table class="financial-table">
+      <thead>
+        <tr>
+          <th class="description-col">Account</th>
+          <th class="description-col">Description</th>
+          <th class="amount-col">{{ client.reportDate | date: "%Y" }}</th>
+          {%- if client.priorDate -%}
+          <th class="amount-col">{{ client.priorDate | date: "%Y" }}</th>
+          {%- endif -%}
+        </tr>
+      </thead>
+      <tbody>
+        {%- for equityItem in equity -%}
+          {%- assign totalEquity = totalEquity | plus: equityItem.amount -%}
+          {%- if client.priorDate -%}
+            {%- assign priorTotalEquity = priorTotalEquity | plus: equityItem.priorAmount -%}
+          {%- endif -%}
+        <tr>
+          <td class="account-code">{{ equityItem.code }}</td>
+          <td class="description">{{ equityItem.description }}</td>
+          <td class="amount">{{ equityItem.amount | money }}</td>
+          {%- if client.priorDate -%}
+          <td class="amount">{{ equityItem.priorAmount | money }}</td>
+          {%- endif -%}
+        </tr>
+        {%- endfor -%}
+        <tr class="total-row">
+          <td colspan="2"><strong>TOTAL EQUITY</strong></td>
+          <td class="amount"><strong>{{ totalEquity | money }}</strong></td>
+          {%- if client.priorDate -%}
+          <td class="amount"><strong>{{ priorTotalEquity | money }}</strong></td>
+          {%- endif -%}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {%- comment -%} Accounting Equation Check {%- endcomment -%}
+  {%- assign equityCheck = totalLiabilities | plus: totalEquity -%}
+  {%- assign difference = totalAssets | minus: equityCheck -%}
+  {%- assign absDifference = difference | abs -%}
+  
+  {%- if absDifference > 0.01 -%}
+  <div class="validation-warning">
+    <p><strong>⚠ Warning:</strong> Balance Sheet does not balance!</p>
+    <p>Total Assets: {{ totalAssets | money }}</p>
+    <p>Total Liabilities + Equity: {{ equityCheck | money }}</p>
+    <p>Difference: {{ difference | money }}</p>
+  </div>
+  {%- endif -%}
+
+  {%- comment -%} Financial Ratios Summary {%- endcomment -%}
+  <div class="summary-section">
+    <h3>Key Financial Ratios</h3>
+    <table class="summary-table">
+      <tr>
+        <td class="summary-label">Current Ratio:</td>
+        <td class="summary-value">
+          {%- if totalCurrentLiabilities > 0 -%}
+            {%- assign currentRatio = totalCurrentAssets | divided_by: totalCurrentLiabilities -%}
+            {{ currentRatio | round: 2 }}:1
+          {%- else -%}
+            N/A
+          {%- endif -%}
+        </td>
+        <td class="summary-note">(Current Assets ÷ Current Liabilities)</td>
+      </tr>
+      <tr>
+        <td class="summary-label">Debt to Equity Ratio:</td>
+        <td class="summary-value">
+          {%- if totalEquity > 0 -%}
+            {%- assign debtToEquity = totalLiabilities | divided_by: totalEquity -%}
+            {{ debtToEquity | round: 2 }}:1
+          {%- else -%}
+            N/A
+          {%- endif -%}
+        </td>
+        <td class="summary-note">(Total Liabilities ÷ Total Equity)</td>
+      </tr>
+      <tr>
+        <td class="summary-label">Equity Ratio:</td>
+        <td class="summary-value">
+          {%- if totalAssets > 0 -%}
+            {%- assign equityRatio = totalEquity | divided_by: totalAssets | times: 100 -%}
+            {{ equityRatio | round: 1 }}%
+          {%- else -%}
+            N/A
+          {%- endif -%}
+        </td>
+        <td class="summary-note">(Total Equity ÷ Total Assets × 100)</td>
+      </tr>
+      <tr>
+        <td class="summary-label">Working Capital:</td>
+        <td class="summary-value">
+          {%- assign workingCapital = totalCurrentAssets | minus: totalCurrentLiabilities -%}
+          {{ workingCapital | money }}
+        </td>
+        <td class="summary-note">(Current Assets - Current Liabilities)</td>
+      </tr>
+    </table>
+  </div>
+
+  {%- comment -%} Period Comparison (if prior period exists) {%- endcomment -%}
+  {%- if client.priorDate -%}
+  <div class="summary-section">
+    <h3>Period-over-Period Analysis</h3>
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Change</th>
+          <th>% Change</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Total Assets</td>
+          <td>
+            {%- assign assetChange = totalAssets | minus: priorTotalAssets -%}
+            {{ assetChange | money }}
+          </td>
+          <td>
+            {%- if priorTotalAssets > 0 -%}
+              {%- assign assetChangePercent = assetChange | divided_by: priorTotalAssets | times: 100 -%}
+              {{ assetChangePercent | round: 1 }}%
+            {%- else -%}
+              N/A
+            {%- endif -%}
+          </td>
+        </tr>
+        <tr>
+          <td>Total Liabilities</td>
+          <td>
+            {%- assign liabilityChange = totalLiabilities | minus: priorTotalLiabilities -%}
+            {{ liabilityChange | money }}
+          </td>
+          <td>
+            {%- if priorTotalLiabilities > 0 -%}
+              {%- assign liabilityChangePercent = liabilityChange | divided_by: priorTotalLiabilities | times: 100 -%}
+              {{ liabilityChangePercent | round: 1 }}%
+            {%- else -%}
+              N/A
+            {%- endif -%}
+          </td>
+        </tr>
+        <tr>
+          <td>Total Equity</td>
+          <td>
+            {%- assign equityChange = totalEquity | minus: priorTotalEquity -%}
+            {{ equityChange | money }}
+          </td>
+          <td>
+            {%- if priorTotalEquity > 0 -%}
+              {%- assign equityChangePercent = equityChange | divided_by: priorTotalEquity | times: 100 -%}
+              {{ equityChangePercent | round: 1 }}%
+            {%- else -%}
+              N/A
+            {%- endif -%}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {%- endif -%}
+
+  {%- comment -%} Notes Section {%- endcomment -%}
+  {%- if notes and notes.size > 0 -%}
+  <div class="notes-section">
+    <h3>Notes to Balance Sheet</h3>
+    <ol class="notes-list">
+      {%- for note in notes -%}
+      <li>{{ note }}</li>
+      {%- endfor -%}
+    </ol>
+  </div>
+  {%- endif -%}
+
+</div>
+
+<div class="document-footer">
+  <p class="disclaimer">
+    This Balance Sheet has been prepared for {{ client.name }} based on the financial records provided.
+    The statement shows the financial position as at {{ client.reportDate | date: "%d %B %Y" }}.
+  </p>
+  <p class="disclaimer">
+    <strong>DRAFT - For Review Purposes Only</strong>
+  </p>
+</div>
+
+<style>
+  .balance-sheet {
+    margin: 20px 0;
+  }
+
+  .section-header {
+    font-size: 18px;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-top: 30px;
+    margin-bottom: 15px;
+    padding: 10px;
+    background-color: #ecf0f1;
+    border-left: 4px solid #3498db;
+  }
+
+  .subsection {
+    margin: 20px 0;
+  }
+
+  .subsection-header {
+    font-size: 14px;
+    font-weight: bold;
+    color: #34495e;
+    margin: 15px 0 10px 0;
+    padding: 5px 10px;
+    background-color: #f8f9fa;
+    border-left: 3px solid #95a5a6;
+  }
+
+  .financial-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 11px;
+  }
+
+  .financial-table thead tr {
+    background-color: #34495e;
+    color: white;
+  }
+
+  .financial-table th {
+    padding: 10px;
+    text-align: left;
+    font-weight: bold;
+  }
+
+  .financial-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .financial-table tbody tr:hover {
+    background-color: #f8f9fa;
+  }
+
+  .account-code {
+    width: 10%;
+    font-family: 'Courier New', monospace;
+    color: #7f8c8d;
+  }
+
+  .description-col {
+    text-align: left;
+  }
+
+  .amount-col {
+    width: 15%;
+    text-align: right;
+  }
+
+  .amount {
+    text-align: right;
+    font-family: 'Courier New', monospace;
+  }
+
+  .subtotal-row {
+    background-color: #f1f3f5;
+    font-weight: bold;
+  }
+
+  .total-row {
+    background-color: #e9ecef;
+    font-weight: bold;
+    font-size: 12px;
+  }
+
+  .total-row-table {
+    margin-top: 5px;
+    margin-bottom: 20px;
+  }
+
+  .net-assets-row {
+    background-color: #3498db;
+    color: white;
+    font-weight: bold;
+    font-size: 13px;
+  }
+
+  .net-assets-row .amount {
+    color: white;
+  }
+
+  .validation-warning {
+    background-color: #fff3cd;
+    border: 2px solid #ffc107;
+    border-radius: 5px;
+    padding: 15px;
+    margin: 20px 0;
+    color: #856404;
+  }
+
+  .validation-warning p {
+    margin: 5px 0;
+  }
+
+  .summary-section {
+    margin: 30px 0;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .summary-section h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    font-size: 16px;
+  }
+
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+  }
+
+  .summary-table td, .summary-table th {
+    padding: 8px;
+    border-bottom: 1px solid #dee2e6;
+  }
+
+  .summary-label {
+    font-weight: bold;
+    width: 30%;
+  }
+
+  .summary-value {
+    text-align: right;
+    font-family: 'Courier New', monospace;
+    width: 20%;
+    font-weight: bold;
+    color: #2c3e50;
+  }
+
+  .summary-note {
+    font-style: italic;
+    color: #6c757d;
+    font-size: 10px;
+  }
+
+  .notes-section {
+    margin: 30px 0;
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+  }
+
+  .notes-section h3 {
+    color: #2c3e50;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+
+  .notes-list {
+    margin: 0;
+    padding-left: 25px;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .notes-list li {
+    margin-bottom: 10px;
+  }
+
+  @media print {
+    .section-header {
+      page-break-after: avoid;
+    }
+    
+    .subsection {
+      page-break-inside: avoid;
+    }
+    
+    .summary-section {
+      page-break-inside: avoid;
+    }
+  }
+</style>
+
+{% endblock %}
+

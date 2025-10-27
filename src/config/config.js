@@ -78,6 +78,24 @@ module.exports = {
       template: 'profitloss.liquid',
       incomeCategories: ['sales', 'services', 'interest', 'other_income'],
       expenseCategories: ['cogs', 'operating', 'administrative', 'interest', 'depreciation', 'other_expenses']
+    },
+    balancesheet: {
+      name: 'Balance Sheet',
+      template: 'balancesheet.liquid',
+      sections: ['current_assets', 'non_current_assets', 'current_liabilities', 'non_current_liabilities', 'equity'],
+      supportsPriorPeriod: true
+    },
+    taxreconciliation: {
+      name: 'Tax Reconciliation Statement',
+      template: 'taxreconciliation.liquid',
+      sections: ['accounting', 'additions', 'deductions', 'tax_losses', 'tax_calc', 'franking'],
+      entityTypes: ['Company', 'Trust', 'Partnership', 'Individual']
+    },
+    cashflow: {
+      name: 'Cash Flow Statement',
+      template: 'cashflow.liquid',
+      sections: ['operating', 'investing', 'financing', 'cash'],
+      methods: ['direct', 'indirect']
     }
   },
 

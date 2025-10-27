@@ -1,0 +1,48 @@
+section,category,code,description,amount,priorAmount,notes
+client_info,identity,name,Sample Company Pty Ltd,,,
+client_info,identity,abn,12345678901,,,
+client_info,dates,reportDate,2024-06-30,,,
+client_info,dates,priorDate,2023-06-30,,,
+
+# Current Assets
+current_assets,cash,1100,Cash at Bank,125000,95000,Transaction account
+current_assets,cash,1110,Petty Cash,500,500,Office cash
+current_assets,receivables,1200,Trade Debtors,85000,72000,30-day terms
+current_assets,receivables,1210,Provision for Doubtful Debts,-2500,-1800,2% provision
+current_assets,inventory,1300,Stock on Hand,45000,38000,At cost
+current_assets,prepayments,1400,Prepaid Insurance,3500,2800,Annual policy
+current_assets,gst,1500,GST Refund Due,8500,6200,Quarterly BAS
+
+# Non-Current Assets
+non_current_assets,property,2100,Land,350000,350000,Business premises
+non_current_assets,property,2110,Buildings,280000,280000,Factory/Office
+non_current_assets,property,2115,Accumulated Depreciation - Buildings,-42000,-35000,2.5% p.a.
+non_current_assets,equipment,2200,Plant & Equipment,95000,78000,Manufacturing equipment
+non_current_assets,equipment,2205,Accumulated Depreciation - Plant,-38000,-29000,15% DV
+non_current_assets,equipment,2300,Office Equipment,25000,25000,Computers & furniture
+non_current_assets,equipment,2305,Accumulated Depreciation - Office,-12500,-10000,20% DV
+non_current_assets,vehicles,2400,Motor Vehicles,85000,65000,3 vehicles
+non_current_assets,vehicles,2405,Accumulated Depreciation - Vehicles,-32000,-24000,25% DV
+non_current_assets,intangibles,2500,Goodwill,50000,50000,Acquisition
+non_current_assets,intangibles,2600,Patents & Trademarks,15000,15000,Registered IP
+
+# Current Liabilities
+current_liabilities,payables,3100,Trade Creditors,62000,54000,30-60 day terms
+current_liabilities,payables,3200,GST Payable,0,2500,Paid after quarter end
+current_liabilities,payables,3300,PAYG Withholding Payable,8500,7200,Monthly remittance
+current_liabilities,provisions,3400,Provision for Annual Leave,18000,15500,4 staff members
+current_liabilities,loans,3500,Bank Overdraft,0,5000,Cleared
+current_liabilities,loans,3600,Current Portion - Term Loan,25000,25000,Principal due within 12m
+current_liabilities,accruals,3700,Accrued Expenses,12000,9500,Utilities & professional fees
+
+# Non-Current Liabilities
+non_current_liabilities,loans,4100,Term Loan - Bank,175000,200000,Business loan 5yr
+non_current_liabilities,loans,4200,Director's Loan,50000,45000,Interest-free
+non_current_liabilities,provisions,4300,Provision for Long Service Leave,8500,6000,Long-term staff
+
+# Equity
+equity,capital,5100,Share Capital,100000,100000,100 ordinary shares
+equity,reserves,5200,Asset Revaluation Reserve,0,0,No revaluations
+equity,earnings,5300,Retained Earnings,389500,295500,Accumulated profits
+equity,earnings,5400,Current Year Earnings,94000,94000,Net profit for year
+

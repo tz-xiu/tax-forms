@@ -1,0 +1,59 @@
+section,category,code,description,amount,reference,notes
+client_info,identity,name,Sample Company Pty Ltd,,,
+client_info,identity,abn,12345678901,,,
+client_info,dates,taxYear,2023-24,,,Year ended 30 June 2024
+client_info,type,entityType,Company,,,Australian company
+
+# Starting Position
+accounting,profit,NET_PROFIT,Net Profit per Financial Statements,125000,P&L Statement,Audited accounts
+
+# Non-Deductible Expenses (Add Back)
+additions,expenses,ADD_ENT,Entertainment Expenses,8500,Div 32-5 ITAA97,Client entertainment
+additions,expenses,ADD_FINE,Penalties & Fines,2300,Non-deductible,Council fines
+additions,expenses,ADD_TAX,Income Tax Expense,37500,s8-1,Not deductible
+additions,expenses,ADD_DEP,Depreciation - Accounting,18000,Accounting policy,Add back for tax depreciation
+additions,expenses,ADD_GIFT,Non-Deductible Gifts,1500,DGR not approved,Personal donations
+additions,expenses,ADD_SUPER,Superannuation Guarantee Charge,850,SGC,Late payment penalty
+additions,expenses,ADD_LEGAL,Legal Fees - Capital,4200,Capital nature,Related to acquisition
+additions,expenses,ADD_PRIVATE,Private Expenses,3200,Not business,Personal portion of expenses
+
+# Non-Assessable Income (Deduct)
+deductions,income,LESS_FRANKING,Franking Credits,12500,Assessable separately,Already grossed up
+deductions,income,LESS_GAIN,Capital Gain - Non-Assessable Portion,25000,CGT discount,50% discount applied
+deductions,income,LESS_EXEMPT,Exempt Income,0,s6-15,No exempt income this year
+deductions,deductions,LESS_DEP_TAX,Depreciation - Tax,24500,DV method,Tax depreciation higher
+deductions,deductions,LESS_DEDUCT,Additional Deductions,5000,Small business concessions,Prepayments deductible
+
+# Tax Losses
+tax_losses,prior,LOSS_PRIOR,Prior Year Tax Losses Available,15000,2022-23 loss,Verified with ATO
+tax_losses,current,LOSS_CURRENT,Current Year Tax Loss,0,,Not in loss position
+tax_losses,applied,LOSS_APPLIED,Tax Losses Applied This Year,15000,,Full utilisation
+tax_losses,carry,LOSS_CARRY,Tax Losses to Carry Forward,0,,Nil remaining
+
+# Tax Calculation
+tax_calc,taxable,TAXABLE,Taxable Income Before Losses,161250,Calculated,See reconciliation
+tax_calc,rate,TAX_RATE,Company Tax Rate,25,Small business rate,Aggregated turnover < $50M
+tax_calc,gross,TAX_GROSS,Tax on Taxable Income (Before Losses),40313,25% of taxable,161250 x 25%
+tax_calc,losses,TAX_LOSSES,Less: Tax Losses Applied,15000,Prior year losses,Applied against taxable
+tax_calc,taxable_final,TAXABLE_FINAL,Taxable Income After Losses,146250,Final taxable,161250 - 15000
+tax_calc,payable,TAX_BASE,Tax Payable on Final Taxable Income,36563,25% of 146250,Main calculation
+
+# Tax Offsets
+tax_offsets,offset,OFFSET_RD,R&D Tax Offset,8500,R&D incentive,Registered R&D activities
+tax_offsets,offset,OFFSET_FILM,Film Production Offset,0,Not applicable,
+tax_offsets,total,OFFSET_TOTAL,Total Tax Offsets,8500,Sum of offsets,
+
+# Net Tax
+tax_net,payable,NET_TAX,Net Tax Payable,28063,After offsets,36563 - 8500
+
+# Franking Credits
+franking,received,FRANK_REC,Franking Credits Received,12500,Dividend statements,From listed companies
+franking,refundable,FRANK_REF,Franking Credits Refundable,0,Not refundable,Company entity
+
+# Notes
+notes,1,NOTE1,Depreciation calculated using diminishing value method for tax purposes,,,
+notes,2,NOTE2,Small business entity turnover is $8.5M for the income year,,,
+notes,3,NOTE3,All entertainment expenses are non-deductible under Division 32-5,,,
+notes,4,NOTE4,Capital gain relates to sale of investment property - 50% CGT discount applied,,,
+notes,5,NOTE5,R&D tax offset relates to eligible R&D expenditure of $42500,,,
+
