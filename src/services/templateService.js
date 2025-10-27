@@ -1,0 +1,146 @@
+/**
+ * Template Service Layer
+ * High-level service for document generation from CSV data
+ */
+
+const templateEngine = require('./templateEngine');
+const config = require('../config/config');
+
+class TemplateService {
+  /**
+   * Render BAS template
+   * @param {Object} data - BAS data from dataMapper
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderBAS(data) {
+    return await templateEngine.render('bas', data);
+  }
+
+  /**
+   * Render Depreciation Schedule template
+   * @param {Object} data - Depreciation data from dataMapper
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderDepreciation(data) {
+    return await templateEngine.render('depreciation', data);
+  }
+
+  /**
+   * Render Profit & Loss template
+   * @param {Object} data - P&L data from dataMapper
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderProfitLoss(data) {
+    return await templateEngine.render('profitloss', data);
+  }
+
+  /**
+   * Add watermark to HTML content
+   * @param {string} html - Original HTML
+   * @param {string} watermarkText - Watermark text (default: DRAFT)
+   * @returns {string} HTML with watermark styles
+   */
+  addWatermark(html, watermarkText = 'DRAFT') {
+    const watermarkStyle = `
+      <style>
+        @media print, screen {
+          .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 120px;
+            font-weight: bold;
+            color: rgba(200, 200, 200, 0.3);
+            z-index: 1000;
+            pointer-events: none;
+            user-select: none;
+            white-space: nowrap;
+          }
+        }
+      </style>
+      <div class="watermark">${this.escapeHtml(watermarkText)}</div>
+    `;
+    
+    // Insert watermark before closing body tag
+    if (html.includes('</body>')) {
+      return html.replace('</body>', `${watermarkStyle}</body>`);
+    }
+    
+    // If no body tag, append to end
+    return html + watermarkStyle;
+  }
+
+  /**
+   * Escape HTML to prevent XSS
+   * @param {string} text - Text to escape
+   * @returns {string} Escaped text
+   */
+  escapeHtml(text) {
+    const map = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      '\'': '&#039;'
+    };
+    return text.replace(/[&<>"']/g, m => map[m]);
+  }
+
+  /**
+   * Generate document from CSV data
+   * @param {string} documentType - Type of document (bas, depreciation, profitloss)
+   * @param {Object} data - Mapped data from dataMapper
+   * @param {boolean} includeDraftWatermark - Whether to add DRAFT watermark
+   * @returns {Promise<string>} Rendered HTML with watermark
+   */
+  async generateDocument(documentType, data, includeDraftWatermark = true) {
+    let html;
+
+    switch (documentType) {
+    case 'bas':
+      html = await this.renderBAS(data);
+      break;
+    case 'depreciation':
+      html = await this.renderDepreciation(data);
+      break;
+    case 'profitloss':
+      html = await this.renderProfitLoss(data);
+      break;
+    default:
+      throw new Error(`Unknown document type: ${documentType}`);
+    }
+
+    // Add watermark if requested and enabled in config
+    if (includeDraftWatermark && config.branding.showWatermark) {
+      html = this.addWatermark(html, config.branding.watermark);
+    }
+
+    return html;
+  }
+
+  /**
+   * Validate that template exists for document type
+   * @param {string} documentType - Type of document
+   * @returns {boolean} True if template exists
+   */
+  hasTemplate(documentType) {
+    const validTypes = ['bas', 'depreciation', 'profitloss'];
+    return validTypes.includes(documentType);
+  }
+
+  /**
+   * Get available document types
+   * @returns {Array} Array of document type objects
+   */
+  getAvailableDocumentTypes() {
+    return Object.keys(config.documentTypes).map(key => ({
+      type: key,
+      name: config.documentTypes[key].name,
+      template: config.documentTypes[key].template
+    }));
+  }
+}
+
+module.exports = new TemplateService();
+
