@@ -162,11 +162,35 @@ const server = app.listen(PORT, () => {
 });
 
 // Graceful shutdown
-process.on('SIGTERM', () => {
-  console.log('SIGTERM signal received: closing HTTP server');
-  server.close(() => {
+const pdfGenerator = require('./services/pdfGenerator');
+
+async function gracefulShutdown(signal) {
+  console.log(`\n${signal} signal received: closing server gracefully...`);
+  
+  // Close HTTP server
+  server.close(async () => {
     console.log('HTTP server closed');
+    
+    // Close PDF generator browser
+    try {
+      await pdfGenerator.close();
+      console.log('PDF generator browser closed');
+    } catch (error) {
+      console.error('Error closing PDF generator:', error.message);
+    }
+    
+    console.log('Graceful shutdown complete');
+    process.exit(0);
   });
-});
+
+  // Force shutdown after 10 seconds
+  setTimeout(() => {
+    console.error('Forced shutdown after timeout');
+    process.exit(1);
+  }, 10000);
+}
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
 module.exports = app;

@@ -8,6 +8,8 @@ const router = express.Router();
 const { upload, handleMulterError } = require('../controllers/uploadController');
 const csvParser = require('../services/csvParser');
 const dataMapper = require('../services/dataMapper');
+const pdfGenerator = require('../services/pdfGenerator');
+const templateService = require('../services/templateService');
 
 /**
  * POST /api/parse-csv
@@ -407,6 +409,263 @@ router.post('/generate/profitloss', upload.single('csvFile'), async (req, res) =
     res.status(500).json({ 
       error: 'InternalServerError',
       message: 'Failed to generate Profit & Loss Statement', 
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+});
+
+/**
+ * POST /api/generate/:type/pdf
+ * Generate PDF document from CSV
+ * @param {string} type - Document type (bas, depreciation, profitloss)
+ * Query parameters:
+ *   - draft: boolean (default: true) - Include draft watermark
+ *   - format: string (default: 'A4') - PDF page format
+ */
+router.post('/generate/:type/pdf', upload.single('csvFile'), async (req, res) => {
+  const docType = req.params.type;
+  const validTypes = ['bas', 'depreciation', 'profitloss'];
+
+  try {
+    // Validate document type
+    if (!validTypes.includes(docType)) {
+      return res.status(400).json({ 
+        error: 'ValidationError',
+        message: 'Invalid document type',
+        validTypes: validTypes,
+        providedType: docType
+      });
+    }
+
+    // Validate file upload
+    if (!req.file) {
+      return res.status(400).json({ 
+        error: 'FileUploadError',
+        message: 'No CSV file uploaded' 
+      });
+    }
+
+    console.log(`Generating ${docType} PDF from CSV: ${req.file.originalname}`);
+
+    // Parse CSV
+    const hierarchicalData = csvParser.parseCSV(req.file.buffer);
+
+    // Map data to appropriate format
+    let templateData;
+    let documentName;
+
+    switch (docType) {
+    case 'bas':
+      templateData = dataMapper.mapToBAS(hierarchicalData);
+      documentName = 'Business Activity Statement';
+      break;
+    case 'depreciation':
+      templateData = dataMapper.mapToDepreciation(hierarchicalData);
+      documentName = 'Depreciation Schedule';
+      break;
+    case 'profitloss':
+      templateData = dataMapper.mapToProfitLoss(hierarchicalData);
+      documentName = 'Profit & Loss Statement';
+      break;
+    }
+
+    // Generate PDF
+    const pdfOptions = {
+      includeDraftWatermark: req.query.draft !== 'false',
+      format: req.query.format || 'A4'
+    };
+
+    const pdfBuffer = await pdfGenerator.generateFromTemplate(
+      docType,
+      templateData,
+      pdfOptions
+    );
+
+    // Set response headers for PDF download
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const clientName = (templateData.clientInfo?.name || 'document').replace(/[^a-zA-Z0-9]/g, '_');
+    const filename = `${docType}_${clientName}_${timestamp}.pdf`;
+    
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    res.setHeader('Content-Length', pdfBuffer.length);
+
+    console.log(`PDF generated successfully: ${filename} (${pdfBuffer.length} bytes)`);
+
+    // Send PDF
+    res.send(pdfBuffer);
+
+  } catch (error) {
+    console.error(`PDF generation error for ${docType}:`, error);
+    
+    // Handle custom errors
+    if (error.name === 'CSVParseError' || 
+        error.name === 'DataValidationError' || 
+        error.name === 'FileUploadError') {
+      return res.status(error.statusCode || 400).json(error.toJSON());
+    }
+
+    res.status(500).json({ 
+      error: 'InternalServerError',
+      message: 'Failed to generate PDF',
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+});
+
+/**
+ * POST /api/generate/:type/preview
+ * Generate HTML preview without PDF conversion
+ * @param {string} type - Document type (bas, depreciation, profitloss)
+ */
+router.post('/generate/:type/preview', upload.single('csvFile'), async (req, res) => {
+  const docType = req.params.type;
+  const validTypes = ['bas', 'depreciation', 'profitloss'];
+
+  try {
+    // Validate document type
+    if (!validTypes.includes(docType)) {
+      return res.status(400).json({ 
+        error: 'ValidationError',
+        message: 'Invalid document type',
+        validTypes: validTypes
+      });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ 
+        error: 'FileUploadError',
+        message: 'No CSV file uploaded' 
+      });
+    }
+
+    console.log(`Generating ${docType} preview from CSV: ${req.file.originalname}`);
+
+    const hierarchicalData = csvParser.parseCSV(req.file.buffer);
+
+    let templateData;
+    switch (docType) {
+    case 'bas':
+      templateData = dataMapper.mapToBAS(hierarchicalData);
+      break;
+    case 'depreciation':
+      templateData = dataMapper.mapToDepreciation(hierarchicalData);
+      break;
+    case 'profitloss':
+      templateData = dataMapper.mapToProfitLoss(hierarchicalData);
+      break;
+    }
+
+    const html = await templateService.generateDocument(docType, templateData, true);
+
+    res.setHeader('Content-Type', 'text/html');
+    res.send(html);
+
+  } catch (error) {
+    console.error('Preview generation error:', error);
+    
+    if (error.name === 'CSVParseError' || 
+        error.name === 'DataValidationError' || 
+        error.name === 'FileUploadError') {
+      return res.status(error.statusCode || 400).json(error.toJSON());
+    }
+
+    res.status(500).json({ 
+      error: 'InternalServerError',
+      message: 'Failed to generate preview',
+      details: process.env.NODE_ENV === 'development' ? error.message : undefined
+    });
+  }
+});
+
+/**
+ * POST /api/generate/batch
+ * Generate multiple PDFs at once from single CSV
+ * Request body: { types: ['bas', 'depreciation', 'profitloss'] }
+ */
+router.post('/generate/batch', upload.single('csvFile'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ 
+        error: 'FileUploadError',
+        message: 'No CSV file uploaded' 
+      });
+    }
+
+    console.log(`Generating batch PDFs from CSV: ${req.file.originalname}`);
+
+    const hierarchicalData = csvParser.parseCSV(req.file.buffer);
+
+    // Determine which documents to generate (from request body or all)
+    const requestedTypes = req.body.types || ['bas', 'depreciation', 'profitloss'];
+    const validTypes = ['bas', 'depreciation', 'profitloss'];
+    const types = requestedTypes.filter(t => validTypes.includes(t));
+
+    if (types.length === 0) {
+      return res.status(400).json({
+        error: 'ValidationError',
+        message: 'No valid document types specified',
+        validTypes: validTypes
+      });
+    }
+
+    const jobs = [];
+    for (const type of types) {
+      let templateData;
+      switch (type) {
+      case 'bas':
+        templateData = dataMapper.mapToBAS(hierarchicalData);
+        break;
+      case 'depreciation':
+        templateData = dataMapper.mapToDepreciation(hierarchicalData);
+        break;
+      case 'profitloss':
+        templateData = dataMapper.mapToProfitLoss(hierarchicalData);
+        break;
+      default:
+        continue;
+      }
+
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      jobs.push({
+        templateName: type,
+        data: templateData,
+        options: {},
+        filename: `${type}_${timestamp}.pdf`
+      });
+    }
+
+    const results = await pdfGenerator.generateBatch(jobs);
+
+    console.log(`Batch generation complete: ${results.filter(r => r.success).length}/${results.length} successful`);
+
+    // Return success/failure info
+    // Note: In production, might want to zip multiple PDFs
+    res.json({
+      success: true,
+      message: 'Batch generation completed',
+      generated: results.filter(r => r.success).length,
+      total: results.length,
+      results: results.map(r => ({
+        filename: r.filename,
+        success: r.success,
+        error: r.error,
+        size: r.success ? r.pdf.length : undefined
+      }))
+    });
+
+  } catch (error) {
+    console.error('Batch generation error:', error);
+    
+    if (error.name === 'CSVParseError' || 
+        error.name === 'DataValidationError' || 
+        error.name === 'FileUploadError') {
+      return res.status(error.statusCode || 400).json(error.toJSON());
+    }
+
+    res.status(500).json({ 
+      error: 'InternalServerError',
+      message: 'Batch generation failed',
       details: process.env.NODE_ENV === 'development' ? error.message : undefined
     });
   }
