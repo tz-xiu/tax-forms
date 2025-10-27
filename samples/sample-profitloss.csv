@@ -1,0 +1,22 @@
+section,category,code,description,amount,period
+client_info,identity,abn,12345678901,,2024-FY
+client_info,identity,name,Sample Company Pty Ltd,,2024-FY
+client_info,contact,email,info@samplecompany.com.au,,2024-FY
+income,sales,inc001,Product Sales,250000.00,2024-FY
+income,sales,inc002,Service Revenue,85000.00,2024-FY
+income,services,inc003,Consulting Services,45000.00,2024-FY
+income,interest,inc004,Bank Interest,1250.00,2024-FY
+income,other,inc005,Other Income,3500.00,2024-FY
+expenses,cogs,exp001,Cost of Goods Sold,120000.00,2024-FY
+expenses,operating,exp002,Rent,36000.00,2024-FY
+expenses,operating,exp003,Utilities,8400.00,2024-FY
+expenses,operating,exp004,Marketing and Advertising,15000.00,2024-FY
+expenses,operating,exp005,Insurance,6500.00,2024-FY
+expenses,administrative,exp006,Salaries and Wages,95000.00,2024-FY
+expenses,administrative,exp007,Office Supplies,3200.00,2024-FY
+expenses,administrative,exp008,Professional Fees,8500.00,2024-FY
+expenses,administrative,exp009,Software Subscriptions,4800.00,2024-FY
+expenses,depreciation,exp010,Depreciation Expense,12000.00,2024-FY
+expenses,interest,exp011,Bank Interest and Fees,2100.00,2024-FY
+expenses,other,exp012,Miscellaneous Expenses,1800.00,2024-FY
+

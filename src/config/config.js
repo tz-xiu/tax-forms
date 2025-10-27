@@ -1,0 +1,91 @@
+/**
+ * Configuration file for Tax Forms Engine
+ * Contains all application settings and constants
+ */
+
+module.exports = {
+  // Server configuration
+  server: {
+    port: process.env.PORT || 3000,
+    env: process.env.NODE_ENV || 'development'
+  },
+
+  // File upload configuration
+  upload: {
+    maxFileSize: process.env.MAX_FILE_SIZE || 10 * 1024 * 1024, // 10MB default
+    allowedMimeTypes: [
+      'text/csv',
+      'application/vnd.ms-excel',
+      'application/csv',
+      'text/x-csv',
+      'application/x-csv',
+      'text/comma-separated-values',
+      'text/x-comma-separated-values'
+    ],
+    allowedExtensions: ['.csv']
+  },
+
+  // PDF generation configuration
+  pdf: {
+    format: 'A4',
+    printBackground: true,
+    margin: {
+      top: '20mm',
+      right: '15mm',
+      bottom: '20mm',
+      left: '15mm'
+    },
+    timeout: 30000, // 30 seconds
+    displayHeaderFooter: true
+  },
+
+  // Branding and styling configuration
+  branding: {
+    companyName: process.env.COMPANY_NAME || 'Your Accounting Firm',
+    logo: process.env.COMPANY_LOGO || '/images/logo.png',
+    watermark: process.env.WATERMARK || 'DRAFT',
+    showWatermark: process.env.SHOW_WATERMARK !== 'false',
+    primaryColor: process.env.PRIMARY_COLOR || '#2c3e50',
+    secondaryColor: process.env.SECONDARY_COLOR || '#3498db'
+  },
+
+  // CSV parsing configuration
+  csv: {
+    requiredColumns: ['section', 'category', 'code', 'description', 'amount'],
+    optionalColumns: ['period', 'other_data'],
+    delimiter: ',',
+    skipEmptyLines: true,
+    trim: true,
+    columns: true, // Parse with column headers
+    relaxColumnCount: true // Allow rows with different column counts
+  },
+
+  // Document types configuration
+  documentTypes: {
+    bas: {
+      name: 'Business Activity Statement',
+      template: 'bas.liquid',
+      gstCodes: ['g1', 'g2', 'g3', 'g4', 'g5', 'g6', 'g7', 'g10', 'g11', 'g13', 'g14', 'g15', 'g18'],
+      calculatedFields: ['1a', '1b', '1c', '1d', '1e', '1f']
+    },
+    depreciation: {
+      name: 'Depreciation Schedule',
+      template: 'depreciation.liquid',
+      depreciationMethods: ['straight-line', 'diminishing-value']
+    },
+    profitloss: {
+      name: 'Profit & Loss Statement',
+      template: 'profitloss.liquid',
+      incomeCategories: ['sales', 'services', 'interest', 'other_income'],
+      expenseCategories: ['cogs', 'operating', 'administrative', 'interest', 'depreciation', 'other_expenses']
+    }
+  },
+
+  // Processing limits
+  processing: {
+    maxRowsPerCSV: 10000,
+    maxAssetsInDepreciation: 1000,
+    processingTimeout: 30000 // 30 seconds
+  }
+};
+

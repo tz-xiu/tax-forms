@@ -14,7 +14,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
 
-// Routes
+// Import routes
+const documentRoutes = require('./routes/documentRoutes');
+
+// API Routes
+app.use('/api', documentRoutes);
+
+// Home route
 app.get('/', (req, res) => {
   res.send(`
     <!DOCTYPE html>
@@ -66,6 +72,13 @@ app.get('/', (req, res) => {
         li:last-child {
           border-bottom: none;
         }
+        .api-endpoint {
+          background: #f8f9fa;
+          padding: 10px;
+          border-left: 3px solid #3498db;
+          margin: 10px 0;
+          font-family: monospace;
+        }
       </style>
     </head>
     <body>
@@ -76,6 +89,7 @@ app.get('/', (req, res) => {
         <div class="info">
           <p><span class="status">✓ Server Status:</span> Running</p>
           <p><span class="status">✓ Environment:</span> ${config.server.env}</p>
+          <p><span class="status">✓ CSV Parser:</span> Ready</p>
         </div>
         
         <h2>Supported Documents</h2>
@@ -84,6 +98,12 @@ app.get('/', (req, res) => {
           <li>📊 Depreciation Schedule</li>
           <li>💰 Profit & Loss Statement</li>
         </ul>
+        
+        <h2>API Endpoints</h2>
+        <div class="api-endpoint">POST /api/parse-csv?type=[bas|depreciation|profitloss]</div>
+        <div class="api-endpoint">POST /api/validate-csv</div>
+        <div class="api-endpoint">GET /api/document-types</div>
+        <div class="api-endpoint">GET /health</div>
         
         <h2>Technology Stack</h2>
         <ul>

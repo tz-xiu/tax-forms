@@ -1,0 +1,14 @@
+section,category,code,description,amount,period
+client_info,identity,abn,12345678901,,2024-Q1
+client_info,identity,name,Sample Company Pty Ltd,,2024-Q1
+client_info,contact,email,info@samplecompany.com.au,,2024-Q1
+client_info,contact,phone,02 1234 5678,,2024-Q1
+client_info,contact,address,123 Business St Sydney NSW 2000,,2024-Q1
+income,sales,g1,Total Sales,110000.00,2024-Q1
+income,export,g2,GST Free Exports,0.00,2024-Q1
+income,other,g3,Other GST Free Sales,5500.00,2024-Q1
+gst,input,g10,Capital Purchases,16500.00,2024-Q1
+gst,input,g11,Non-Capital Purchases,27500.00,2024-Q1
+gst,input,g13,Purchases for Input Taxed Sales,0.00,2024-Q1
+gst,input,g14,Purchases Without GST,0.00,2024-Q1
+

@@ -1,0 +1,11 @@
+section,category,code,description,amount,period,other_data
+client_info,identity,abn,12345678901,,2024,
+client_info,identity,name,Sample Company Pty Ltd,,2024,
+client_info,contact,email,info@samplecompany.com.au,,2024,
+assets,fixed_asset,asset001,Office Furniture,5000.00,2024,"{""purchase_date"":""2023-07-01"",""effective_life"":10,""accumulated_depreciation"":250}"
+assets,fixed_asset,asset002,Computer Equipment,3000.00,2024,"{""purchase_date"":""2024-01-15"",""effective_life"":4,""accumulated_depreciation"":0}"
+assets,fixed_asset,asset003,Company Vehicle,35000.00,2024,"{""purchase_date"":""2022-03-20"",""effective_life"":8,""accumulated_depreciation"":8750}"
+assets,fixed_asset,asset004,Office Printer,1200.00,2024,"{""purchase_date"":""2023-11-10"",""effective_life"":5,""accumulated_depreciation"":40}"
+assets,fixed_asset,asset005,Manufacturing Equipment,45000.00,2024,"{""purchase_date"":""2021-06-15"",""effective_life"":15,""accumulated_depreciation"":9000}"
+assets,fixed_asset,asset006,Office Desks and Chairs,2500.00,2024,"{""purchase_date"":""2023-09-01"",""effective_life"":10,""accumulated_depreciation"":83.33}"
+
