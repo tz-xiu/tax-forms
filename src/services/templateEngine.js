@@ -78,6 +78,14 @@ class TemplateEngine {
       return num.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
     });
 
+    // Number formatting with commas (alias for 'number')
+    this.engine.registerFilter('format_number', (value) => {
+      if (!value && value !== 0) return '0';
+      const num = parseFloat(value);
+      if (isNaN(num)) return '0';
+      return num.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+    });
+
     // Absolute value
     this.engine.registerFilter('abs', (value) => {
       const num = parseFloat(value || 0);

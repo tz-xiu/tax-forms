@@ -1,0 +1,28 @@
+section,category,code,description,amount
+client,info,name,Company Name,Smith Trading Pty Ltd
+client,info,abn,ABN,12345678901
+client,info,address,Registered Address,123 Business Street Sydney NSW 2000
+company,details,acn,ACN,123456789
+company,details,abn,ABN,12345678901
+company,details,tfn,TFN,987654321
+company,details,companyType,Company Type,Private
+company,details,industryCode,Industry Code,4520
+company,details,taxYear,Tax Year,2024
+income,revenue,salesRevenue,Sales Revenue,850000
+income,revenue,interest,Interest Income,5000
+income,revenue,dividends,Dividend Income,8000
+income,revenue,rental,Rental Income,15000
+income,revenue,other,Other Income,3500
+deductions,expenses,cogs,Cost of Goods Sold,480000
+deductions,expenses,salaries,Salaries and Wages,180000
+deductions,expenses,super,Superannuation,18500
+deductions,expenses,rent,Rent Expense,42000
+deductions,expenses,interest,Interest Expenses,8500
+deductions,expenses,depreciation,Depreciation,15000
+deductions,expenses,badDebts,Bad Debts,2500
+deductions,expenses,other,Other Expenses,35000
+franking,account,opening,Opening Balance,12000
+franking,account,creditsReceived,Franking Credits Received,3428.57
+franking,account,debitsAllocated,Franking Debits Allocated,5000
+franking,account,taxPaid,Tax Paid During Year,21428.57
+

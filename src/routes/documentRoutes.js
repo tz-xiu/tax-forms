@@ -28,7 +28,8 @@ router.post('/parse-csv', upload.single('csvFile'), async (req, res) => {
 
     // Get document type from query param
   const docType = req.query.type || req.body.type || 'bas';
-  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
+  const validTypes = ['taxform_individual', 'taxform_company', 'taxform_trust', 'taxform_partnership',
+    'bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
     'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index'];
 
     if (!validTypes.includes(docType)) {
@@ -115,6 +116,22 @@ router.post('/parse-csv', upload.single('csvFile'), async (req, res) => {
     case 'workpaper_index':
       templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_index', 'Workpaper Index');
       documentName = 'Workpaper Index';
+      break;
+    case 'taxform_individual':
+      templateData = dataMapper.mapToIndividualTaxReturn(hierarchicalData);
+      documentName = 'Individual Tax Return';
+      break;
+    case 'taxform_company':
+      templateData = dataMapper.mapToCompanyTaxReturn(hierarchicalData);
+      documentName = 'Company Tax Return';
+      break;
+    case 'taxform_trust':
+      templateData = dataMapper.mapToTrustTaxReturn(hierarchicalData);
+      documentName = 'Trust Tax Return';
+      break;
+    case 'taxform_partnership':
+      templateData = dataMapper.mapToPartnershipTaxReturn(hierarchicalData);
+      documentName = 'Partnership Tax Return';
       break;
     default:
       return res.status(400).json({ 
@@ -481,7 +498,8 @@ router.post('/generate/profitloss', upload.single('csvFile'), async (req, res) =
  */
 router.post('/generate/:type/pdf', upload.single('csvFile'), async (req, res) => {
   const docType = req.params.type;
-  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
+  const validTypes = ['taxform_individual', 'taxform_company', 'taxform_trust', 'taxform_partnership',
+    'bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
     'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index'];
 
   try {
@@ -581,6 +599,22 @@ router.post('/generate/:type/pdf', upload.single('csvFile'), async (req, res) =>
       templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_index', 'Workpaper Index');
       documentName = 'Workpaper Index';
       break;
+    case 'taxform_individual':
+      templateData = dataMapper.mapToIndividualTaxReturn(hierarchicalData);
+      documentName = 'Individual Tax Return';
+      break;
+    case 'taxform_company':
+      templateData = dataMapper.mapToCompanyTaxReturn(hierarchicalData);
+      documentName = 'Company Tax Return';
+      break;
+    case 'taxform_trust':
+      templateData = dataMapper.mapToTrustTaxReturn(hierarchicalData);
+      documentName = 'Trust Tax Return';
+      break;
+    case 'taxform_partnership':
+      templateData = dataMapper.mapToPartnershipTaxReturn(hierarchicalData);
+      documentName = 'Partnership Tax Return';
+      break;
     }
 
     // Generate PDF
@@ -634,7 +668,8 @@ router.post('/generate/:type/pdf', upload.single('csvFile'), async (req, res) =>
  */
 router.post('/generate/:type/preview', upload.single('csvFile'), async (req, res) => {
   const docType = req.params.type;
-  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
+  const validTypes = ['taxform_individual', 'taxform_company', 'taxform_trust', 'taxform_partnership',
+    'bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
     'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index'];
 
   try {
@@ -711,6 +746,18 @@ router.post('/generate/:type/preview', upload.single('csvFile'), async (req, res
     case 'workpaper_index':
       templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_index', 'Workpaper Index');
       break;
+    case 'taxform_individual':
+      templateData = dataMapper.mapToIndividualTaxReturn(hierarchicalData);
+      break;
+    case 'taxform_company':
+      templateData = dataMapper.mapToCompanyTaxReturn(hierarchicalData);
+      break;
+    case 'taxform_trust':
+      templateData = dataMapper.mapToTrustTaxReturn(hierarchicalData);
+      break;
+    case 'taxform_partnership':
+      templateData = dataMapper.mapToPartnershipTaxReturn(hierarchicalData);
+      break;
     }
 
     const html = await templateService.generateDocument(docType, templateData, true);
@@ -754,9 +801,11 @@ router.post('/generate/batch', upload.single('csvFile'), async (req, res) => {
     const hierarchicalData = csvParser.parseCSV(req.file.buffer);
 
     // Determine which documents to generate (from request body or all)
-  const requestedTypes = req.body.types || ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
+  const requestedTypes = req.body.types || ['taxform_individual', 'taxform_company', 'taxform_trust', 'taxform_partnership',
+    'bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
     'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index'];
-  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
+  const validTypes = ['taxform_individual', 'taxform_company', 'taxform_trust', 'taxform_partnership',
+    'bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
     'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index'];
     const types = requestedTypes.filter(t => validTypes.includes(t));
 
@@ -822,6 +871,18 @@ router.post('/generate/batch', upload.single('csvFile'), async (req, res) => {
         break;
       case 'workpaper_index':
         templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_index', 'Workpaper Index');
+        break;
+      case 'taxform_individual':
+        templateData = dataMapper.mapToIndividualTaxReturn(hierarchicalData);
+        break;
+      case 'taxform_company':
+        templateData = dataMapper.mapToCompanyTaxReturn(hierarchicalData);
+        break;
+      case 'taxform_trust':
+        templateData = dataMapper.mapToTrustTaxReturn(hierarchicalData);
+        break;
+      case 'taxform_partnership':
+        templateData = dataMapper.mapToPartnershipTaxReturn(hierarchicalData);
         break;
       default:
         continue;

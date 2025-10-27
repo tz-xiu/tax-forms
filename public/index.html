@@ -50,7 +50,10 @@
 
         <!-- Category Tabs -->
         <div class="category-tabs">
-          <button class="tab-btn active" data-category="main-documents">
+          <button class="tab-btn active" data-category="tax-forms">
+            📝 Tax Forms
+          </button>
+          <button class="tab-btn" data-category="main-documents">
             📊 Main Documents
           </button>
           <button class="tab-btn" data-category="workpapers">
@@ -58,11 +61,52 @@
           </button>
         </div>
 
-        <!-- Main Documents Tab -->
-        <div class="category-content active" id="main-documents">
+        <!-- Tax Forms Tab -->
+        <div class="category-content active" id="tax-forms">
           <div class="document-types">
             <label class="document-type-card">
-              <input type="radio" name="docType" value="bas" checked>
+              <input type="radio" name="docType" value="taxform_individual" checked>
+              <div class="card-content">
+                <div class="card-icon">📋</div>
+                <h3>Individual Tax Return</h3>
+                <p>Personal income tax return (ITR)</p>
+              </div>
+            </label>
+
+            <label class="document-type-card">
+              <input type="radio" name="docType" value="taxform_company">
+              <div class="card-content">
+                <div class="card-icon">🏢</div>
+                <h3>Company Tax Return</h3>
+                <p>Corporate income tax return</p>
+              </div>
+            </label>
+
+            <label class="document-type-card">
+              <input type="radio" name="docType" value="taxform_trust">
+              <div class="card-content">
+                <div class="card-icon">🏛️</div>
+                <h3>Trust Tax Return</h3>
+                <p>Trust distribution and tax return</p>
+              </div>
+            </label>
+
+            <label class="document-type-card">
+              <input type="radio" name="docType" value="taxform_partnership">
+              <div class="card-content">
+                <div class="card-icon">🤝</div>
+                <h3>Partnership Tax Return</h3>
+                <p>Partnership income and allocation</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Main Documents Tab -->
+        <div class="category-content" id="main-documents">
+          <div class="document-types">
+            <label class="document-type-card">
+              <input type="radio" name="docType" value="bas">
               <div class="card-content">
                 <div class="card-icon">📊</div>
                 <h3>Business Activity Statement</h3>

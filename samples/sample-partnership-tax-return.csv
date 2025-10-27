@@ -1,0 +1,35 @@
+section,category,code,description,amount
+client,info,name,Partnership Name,Smith & Jones Trading Partnership
+client,info,abn,ABN,12345678901
+client,info,address,Address,123 Partnership Way Sydney NSW 2000
+partnership,details,tfn,TFN,987654321
+partnership,details,abn,ABN,12345678901
+partnership,details,businessActivity,Business Activity,Retail Trade
+partnership,details,industryCode,Industry Code,4520
+partnership,details,taxYear,Tax Year,2024
+income,revenue,sales,Sales Revenue,650000
+income,revenue,services,Service Revenue,125000
+income,revenue,interest,Interest Income,4500
+income,revenue,rental,Rental Income,0
+income,revenue,other,Other Income,2500
+deductions,expenses,cogs,Cost of Goods Sold,380000
+deductions,expenses,contractors,Contractor Payments,45000
+deductions,expenses,rent,Rent Expense,36000
+deductions,expenses,interest,Interest Expenses,8500
+deductions,expenses,depreciation,Depreciation,12000
+deductions,expenses,motorVehicle,Motor Vehicle Expenses,15000
+deductions,expenses,repairs,Repairs and Maintenance,8500
+deductions,expenses,other,Other Expenses,42000
+partners,partners.1,name,Partner Name,John Smith
+partners,partners.1,tfn,TFN,123456789
+partners,partners.1,address,Address,10 Smith Street Sydney NSW 2000
+partners,partners.1,percentage,Share Percentage,60
+partners,partners.1,income,Share of Income,177600
+partners,partners.1,deductions,Share of Deductions,0
+partners,partners.2,name,Partner Name,Robert Jones
+partners,partners.2,tfn,TFN,987654321
+partners,partners.2,address,Address,20 Jones Avenue Sydney NSW 2000
+partners,partners.2,percentage,Share Percentage,40
+partners,partners.2,income,Share of Income,118400
+partners,partners.2,deductions,Share of Deductions,0
+

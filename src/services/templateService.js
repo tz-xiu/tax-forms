@@ -89,6 +89,42 @@ class TemplateService {
   }
 
   /**
+   * Render Individual Tax Return
+   * @param {Object} data - Individual tax return data from dataMapper
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderIndividualTaxReturn(data) {
+    return await templateEngine.render('taxform_individual', data);
+  }
+
+  /**
+   * Render Company Tax Return
+   * @param {Object} data - Company tax return data from dataMapper
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderCompanyTaxReturn(data) {
+    return await templateEngine.render('taxform_company', data);
+  }
+
+  /**
+   * Render Trust Tax Return
+   * @param {Object} data - Trust tax return data from dataMapper
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderTrustTaxReturn(data) {
+    return await templateEngine.render('taxform_trust', data);
+  }
+
+  /**
+   * Render Partnership Tax Return
+   * @param {Object} data - Partnership tax return data from dataMapper
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderPartnershipTaxReturn(data) {
+    return await templateEngine.render('taxform_partnership', data);
+  }
+
+  /**
    * Add watermark to HTML content
    * @param {string} html - Original HTML
    * @param {string} watermarkText - Watermark text (default: DRAFT)
@@ -187,6 +223,18 @@ class TemplateService {
     case 'workpaper_index':
       html = await this.renderWorkpaperGeneric(data);
       break;
+    case 'taxform_individual':
+      html = await this.renderIndividualTaxReturn(data);
+      break;
+    case 'taxform_company':
+      html = await this.renderCompanyTaxReturn(data);
+      break;
+    case 'taxform_trust':
+      html = await this.renderTrustTaxReturn(data);
+      break;
+    case 'taxform_partnership':
+      html = await this.renderPartnershipTaxReturn(data);
+      break;
     default:
       throw new Error(`Unknown document type: ${documentType}`);
     }
@@ -206,7 +254,8 @@ class TemplateService {
    */
   hasTemplate(documentType) {
     const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
-      'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index'];
+      'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index',
+      'taxform_individual', 'taxform_company', 'taxform_trust', 'taxform_partnership'];
     return validTypes.includes(documentType);
   }
 

@@ -104,6 +104,48 @@ module.exports = {
       paymentTypes: ['labour', 'materials', 'other'],
       industries: ['building_construction', 'cleaning', 'courier', 'road_freight', 'information_technology', 'security_investigation_surveillance']
     },
+    // Tax Forms
+    taxform_individual: {
+      name: 'Individual Tax Return',
+      template: 'taxform_individual.liquid',
+      sections: ['personal', 'income', 'deductions', 'offsets', 'medicare'],
+      incomeLabels: ['1', '2', '10', '11U', '11V', '11A', '15', '16', '17', '18', '20', '20A', '24'],
+      deductionLabels: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D9', 'D10', 'D11', 'D15'],
+      offsetLabels: ['T1', 'T2', 'T3', 'T4', 'T7'],
+      taxRates: [
+        { threshold: 18200, rate: 0, base: 0 },
+        { threshold: 45000, rate: 0.19, base: 0 },
+        { threshold: 120000, rate: 0.325, base: 5092 },
+        { threshold: 180000, rate: 0.37, base: 29467 },
+        { threshold: Infinity, rate: 0.45, base: 51667 }
+      ],
+      medicareLevy: 0.02
+    },
+    taxform_company: {
+      name: 'Company Tax Return',
+      template: 'taxform_company.liquid',
+      sections: ['company', 'income', 'deductions', 'franking'],
+      taxRates: {
+        baseRateEntity: 0.25,
+        standard: 0.30
+      },
+      entityTypes: ['Private', 'Public', 'Base Rate Entity']
+    },
+    taxform_trust: {
+      name: 'Trust Tax Return',
+      template: 'taxform_trust.liquid',
+      sections: ['trust', 'income', 'deductions', 'beneficiaries'],
+      trustTypes: ['Discretionary Trust', 'Unit Trust', 'Fixed Trust', 'Hybrid Trust'],
+      undistributedRate: 0.47,
+      trusteeTypes: ['Individual', 'Company']
+    },
+    taxform_partnership: {
+      name: 'Partnership Tax Return',
+      template: 'taxform_partnership.liquid',
+      sections: ['partnership', 'income', 'deductions', 'partners'],
+      flowThrough: true,
+      requiresPartnerAllocation: true
+    },
     // Workpapers
     workpaper_gst: {
       name: 'GST Workpaper',

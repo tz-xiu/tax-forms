@@ -1,0 +1,38 @@
+section,category,code,description,amount
+client,info,name,John Smith,0
+client,info,abn,ABN,12345678901
+client,info,address,123 Main Street Sydney NSW 2000,0
+personal,details,tfn,Tax File Number,123456789
+personal,details,firstName,John,0
+personal,details,middleName,Robert,0
+personal,details,lastName,Smith,0
+personal,details,dateOfBirth,15/03/1985,0
+personal,details,street,123 Main Street,0
+personal,details,suburb,Sydney,0
+personal,details,state,NSW,0
+personal,details,postcode,Postcode,2000
+personal,details,residencyStatus,Australian Resident,0
+personal,details,taxYear,Tax Year,2024
+income,salary,1,Salary and wages,85000
+income,salary,paygWithheld,PAYG Tax Withheld,18500
+income,salary,2,Allowances and earnings,2500
+income,interest,10,Interest from Australian sources,850
+income,dividends,11U,Franked dividends,3000
+income,dividends,11V,Franking credits,1285.71
+income,dividends,11A,Unfranked dividends,500
+income,rental,20,Net rental property income,12000
+income,capital,18,Net capital gain,5000
+deductions,work,D1,Work-related car expenses,3200
+deductions,work,D2,Work-related travel expenses,1500
+deductions,work,D3,Work-related clothing,450
+deductions,work,D4,Work-related self-education,2800
+deductions,work,D5,Other work-related expenses,1200
+deductions,interest,D7,Interest deductions,2500
+deductions,gifts,D10,Gifts or donations,500
+deductions,tax,D11,Cost of managing tax affairs,450
+offsets,offsets,T1,Low income tax offset,0
+offsets,offsets,T2,Low and middle income tax offset,0
+medicare,medicare,exemption,Medicare levy exemption,false
+medicare,medicare,privateHealth,Private health insurance,true
+medicare,medicare,dependents,Medicare levy surcharge dependents,0
+

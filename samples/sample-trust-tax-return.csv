@@ -1,0 +1,37 @@
+section,category,code,description,amount
+client,info,name,Trust Name,The Smith Family Trust
+client,info,abn,ABN,12345678901
+client,info,address,Address,123 Trust Avenue Sydney NSW 2000
+trust,details,tfn,TFN,987654321
+trust,details,abn,ABN,12345678901
+trust,details,trustType,Trust Type,Discretionary Trust
+trust,details,establishmentDate,Establishment Date,01/07/2010
+trust,details,trusteeType,Trustee Type,Company
+trust,details,trusteeName,Trustee Name,Smith Trustee Pty Ltd
+trust,details,taxYear,Tax Year,2024
+income,revenue,business,Business Income,125000
+income,revenue,frankedDividends,Franked Dividends,15000
+income,revenue,frankingCredits,Franking Credits,6428.57
+income,revenue,unfrankedDividends,Unfranked Dividends,2000
+income,revenue,interest,Interest Income,3500
+income,revenue,rental,Rental Income,28000
+income,revenue,capitalGains,Capital Gains,12000
+income,revenue,other,Other Income,1500
+deductions,expenses,accounting,Accounting Fees,4500
+deductions,expenses,bankCharges,Bank Charges,850
+deductions,expenses,depreciation,Depreciation,8500
+deductions,expenses,insurance,Insurance,3200
+deductions,expenses,interest,Interest Expenses,12000
+deductions,expenses,legal,Legal Fees,2500
+deductions,expenses,other,Other Expenses,6500
+beneficiaries,beneficiaries.1,name,Beneficiary Name,John Smith
+beneficiaries,beneficiaries.1,tfn,TFN,123456789
+beneficiaries,beneficiaries.1,relationship,Relationship,Settlor
+beneficiaries,beneficiaries.1,percentage,Share Percentage,50
+beneficiaries,beneficiaries.1,amount,Amount Distributed,71825
+beneficiaries,beneficiaries.2,name,Beneficiary Name,Mary Smith
+beneficiaries,beneficiaries.2,tfn,TFN,987654321
+beneficiaries,beneficiaries.2,relationship,Relationship,Spouse
+beneficiaries,beneficiaries.2,percentage,Share Percentage,50
+beneficiaries,beneficiaries.2,amount,Amount Distributed,71825
+

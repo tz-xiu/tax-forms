@@ -1,0 +1,383 @@
+{% layout "_base.liquid" %}
+
+{% assign document_title = "Trust Tax Return" %}
+{% assign document_subtitle = "Australian Taxation Office - For the year ending 30 June " | append: taxYear %}
+
+{% block additional_styles %}
+<style>
+  .ato-form {
+    background-color: white;
+    border: 2px solid #003366;
+  }
+
+  .section-title {
+    background-color: #e6f2ff;
+    color: #003366;
+    padding: 10px;
+    font-weight: bold;
+    font-size: 12pt;
+    border-left: 4px solid #003366;
+    margin-bottom: 15px;
+  }
+
+  .form-section {
+    margin: 20px 0;
+    page-break-inside: avoid;
+  }
+
+  .field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .field-label {
+    font-size: 10pt;
+    color: #333;
+    flex: 1;
+  }
+
+  .field-value {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    text-align: right;
+    min-width: 150px;
+    font-size: 11pt;
+  }
+
+  .total-row {
+    background-color: #d9e6f2;
+    font-weight: bold;
+    font-size: 12pt;
+    padding: 12px 10px;
+    border-top: 2px solid #003366;
+  }
+
+  .trust-details-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+  }
+
+  .trust-details-table td {
+    padding: 8px;
+    border: 1px solid #ccc;
+  }
+
+  .trust-details-table td:first-child {
+    background-color: #f0f0f0;
+    font-weight: bold;
+    width: 200px;
+  }
+
+  .beneficiary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+  }
+
+  .beneficiary-table th {
+    background-color: #003366;
+    color: white;
+    padding: 10px;
+    text-align: left;
+    font-size: 10pt;
+  }
+
+  .beneficiary-table td {
+    padding: 8px;
+    border-bottom: 1px solid #ccc;
+    font-size: 10pt;
+  }
+
+  .beneficiary-table tr:hover {
+    background-color: #f9f9f9;
+  }
+
+  .disclaimer {
+    background-color: #fff3cd;
+    border: 2px solid #ffc107;
+    padding: 15px;
+    margin: 20px 0;
+    font-size: 10pt;
+  }
+
+  .distribution-summary {
+    background-color: #fff3e0;
+    border: 2px solid #ff9800;
+    padding: 15px;
+    margin: 20px 0;
+  }
+
+  .tax-summary {
+    background-color: #e8f5e9;
+    border: 3px solid #4caf50;
+    padding: 20px;
+    margin: 30px 0;
+    text-align: center;
+  }
+
+  .final-amount {
+    font-size: 20pt;
+    font-weight: bold;
+    color: #2e7d32;
+    margin: 10px 0;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+{% endblock %}
+
+{% block document_content %}
+
+<!-- Disclaimer -->
+<div class="disclaimer">
+  <strong>⚠️ IMPORTANT NOTICE:</strong> This document is a preparation tool for organizing trust tax information. 
+  <strong>It is NOT an official ATO trust tax return form</strong> and cannot be used for direct lodgement. 
+  You must lodge through ATO portals or a registered tax agent.
+</div>
+
+<!-- Trust Details -->
+<div class="form-section">
+  <div class="section-title">TRUST DETAILS</div>
+  
+  <table class="trust-details-table">
+    <tr>
+      <td>Trust Name</td>
+      <td style="font-weight: bold; font-size: 12pt;">{{ trustDetails.trustName }}</td>
+    </tr>
+    <tr>
+      <td>Trust Type</td>
+      <td>{{ trustDetails.trustType }}</td>
+    </tr>
+    <tr>
+      <td>Tax File Number (TFN)</td>
+      <td style="font-family: 'Courier New', monospace; font-weight: bold;">
+        {{ trustDetails.tfn | default: "Not Provided" }}
+      </td>
+    </tr>
+    <tr>
+      <td>Australian Business Number (ABN)</td>
+      <td style="font-family: 'Courier New', monospace; font-weight: bold;">
+        {{ trustDetails.abn | default: "Not Provided" }}
+      </td>
+    </tr>
+    <tr>
+      <td>Establishment Date</td>
+      <td>{{ trustDetails.establishmentDate | default: "Not Specified" }}</td>
+    </tr>
+    <tr>
+      <td>Trustee Type</td>
+      <td>{{ trustDetails.trusteeType }}</td>
+    </tr>
+    <tr>
+      <td>Trustee Name</td>
+      <td>{{ trustDetails.trusteeName | default: "Not Specified" }}</td>
+    </tr>
+  </table>
+</div>
+
+<!-- Income -->
+<div class="form-section">
+  <div class="section-title">TRUST INCOME</div>
+  
+  <div class="field-row">
+    <div class="field-label">Business income</div>
+    <div class="field-value">${{ income.businessIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Franked dividends</div>
+    <div class="field-value">${{ income.dividends.franked | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Unfranked dividends</div>
+    <div class="field-value">${{ income.dividends.unfranked | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Franking credits</div>
+    <div class="field-value">${{ income.dividends.frankingCredits | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Interest income</div>
+    <div class="field-value">${{ income.interest | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Rental income</div>
+    <div class="field-value">${{ income.rentalIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Capital gains</div>
+    <div class="field-value">${{ income.capitalGains | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Other income</div>
+    <div class="field-value">${{ income.otherIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row">
+    <div class="field-label">TOTAL INCOME</div>
+    <div class="field-value">${{ income.totalIncome | round: 2 | format_number }}</div>
+  </div>
+</div>
+
+<!-- Deductions -->
+<div class="form-section">
+  <div class="section-title">TRUST DEDUCTIONS</div>
+  
+  <div class="field-row">
+    <div class="field-label">Accounting fees</div>
+    <div class="field-value">${{ deductions.accountingFees | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Bank charges</div>
+    <div class="field-value">${{ deductions.bankCharges | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Depreciation</div>
+    <div class="field-value">${{ deductions.depreciation | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Insurance</div>
+    <div class="field-value">${{ deductions.insurance | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Interest expenses</div>
+    <div class="field-value">${{ deductions.interestExpenses | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Legal fees</div>
+    <div class="field-value">${{ deductions.legalFees | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Other expenses</div>
+    <div class="field-value">${{ deductions.otherExpenses | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row">
+    <div class="field-label">TOTAL DEDUCTIONS</div>
+    <div class="field-value">${{ deductions.totalDeductions | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row" style="background-color: #c8e6c9;">
+    <div class="field-label">NET TRUST INCOME</div>
+    <div class="field-value">${{ calculations.netIncome | round: 2 | format_number }}</div>
+  </div>
+</div>
+
+<!-- Beneficiaries & Distributions -->
+<div class="page-break"></div>
+
+<div class="form-section">
+  <div class="section-title">BENEFICIARY DISTRIBUTIONS</div>
+  
+  {% if beneficiaries.size > 0 %}
+  <table class="beneficiary-table">
+    <thead>
+      <tr>
+        <th>Beneficiary Name</th>
+        <th>TFN</th>
+        <th>Relationship</th>
+        <th style="text-align: right;">Share %</th>
+        <th style="text-align: right;">Amount Distributed</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for beneficiary in beneficiaries %}
+      <tr>
+        <td>{{ beneficiary.name }}</td>
+        <td style="font-family: 'Courier New', monospace;">{{ beneficiary.tfn | default: "Not Provided" }}</td>
+        <td>{{ beneficiary.relationship }}</td>
+        <td style="text-align: right; font-family: 'Courier New', monospace;">{{ beneficiary.sharePercentage }}%</td>
+        <td style="text-align: right; font-family: 'Courier New', monospace; font-weight: bold;">
+          ${{ beneficiary.amountDistributed | round: 2 | format_number }}
+        </td>
+      </tr>
+      {% endfor %}
+      <tr class="total-row">
+        <td colspan="4" style="text-align: right; padding-right: 10px;">TOTAL DISTRIBUTED:</td>
+        <td style="text-align: right; font-family: 'Courier New', monospace; font-weight: bold;">
+          ${{ calculations.totalDistributions | round: 2 | format_number }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  {% else %}
+  <p style="padding: 20px; background-color: #f9f9f9; border: 1px solid #ccc; text-align: center;">
+    No beneficiary distributions recorded
+  </p>
+  {% endif %}
+</div>
+
+<!-- Distribution Summary -->
+<div class="form-section">
+  <div class="distribution-summary">
+    <h3 style="color: #e65100; margin-bottom: 15px;">DISTRIBUTION SUMMARY</h3>
+    
+    <div class="field-row" style="border-bottom: 1px solid #ff9800;">
+      <div class="field-label">Net Trust Income</div>
+      <div class="field-value">${{ calculations.netIncome | round: 2 | format_number }}</div>
+    </div>
+
+    <div class="field-row" style="border-bottom: 1px solid #ff9800;">
+      <div class="field-label">Less: Total Distributions to Beneficiaries</div>
+      <div class="field-value">${{ calculations.totalDistributions | round: 2 | format_number }}</div>
+    </div>
+
+    <div class="field-row total-row" style="background-color: #ffe0b2; border-top: 2px solid #ff9800;">
+      <div class="field-label">UNDISTRIBUTED INCOME</div>
+      <div class="field-value">${{ calculations.undistributedIncome | round: 2 | format_number }}</div>
+    </div>
+
+    <div class="field-row" style="border-bottom: 1px solid #ff9800; margin-top: 15px;">
+      <div class="field-label">Tax on Undistributed Income (47%)</div>
+      <div class="field-value">${{ calculations.trustTaxPayable | round: 2 | format_number }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Tax Summary -->
+<div class="tax-summary">
+  <h3>TRUST TAX SUMMARY</h3>
+  <p style="font-size: 14pt; margin: 10px 0;">Net Trust Income</p>
+  <div class="final-amount">${{ calculations.netIncome | round: 2 | format_number }}</div>
+  
+  <p style="font-size: 14pt; margin: 10px 0;">Distributed to Beneficiaries</p>
+  <div class="final-amount">${{ calculations.totalDistributions | round: 2 | format_number }}</div>
+  
+  {% if calculations.undistributedIncome > 0 %}
+  <p style="font-size: 14pt; margin: 10px 0;">Trust Tax Payable (on undistributed)</p>
+  <div class="final-amount">${{ calculations.trustTaxPayable | round: 2 | format_number }}</div>
+  {% endif %}
+  
+  <p style="font-size: 9pt; margin-top: 15px; color: #666;">
+    This is an estimate only. Final assessment by ATO may differ.
+  </p>
+</div>
+
+<!-- Generation Info -->
+<div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid #ccc; font-size: 9pt; color: #666;">
+  <p><strong>Document Generated:</strong> {{ generatedDate | date: "%d %B %Y at %H:%M" }}</p>
+  <p><strong>Trust:</strong> {{ trustDetails.trustName }}</p>
+  <p><strong>TFN:</strong> {{ trustDetails.tfn }} | <strong>ABN:</strong> {{ trustDetails.abn }}</p>
+  <p><strong>Tax Year:</strong> {{ taxYear }}</p>
+</div>
+
+{% endblock %}
+

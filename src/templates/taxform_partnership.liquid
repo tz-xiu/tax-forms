@@ -1,0 +1,402 @@
+{% layout "_base.liquid" %}
+
+{% assign document_title = "Partnership Tax Return" %}
+{% assign document_subtitle = "Australian Taxation Office - For the year ending 30 June " | append: taxYear %}
+
+{% block additional_styles %}
+<style>
+  .ato-form {
+    background-color: white;
+    border: 2px solid #003366;
+  }
+
+  .section-title {
+    background-color: #e6f2ff;
+    color: #003366;
+    padding: 10px;
+    font-weight: bold;
+    font-size: 12pt;
+    border-left: 4px solid #003366;
+    margin-bottom: 15px;
+  }
+
+  .form-section {
+    margin: 20px 0;
+    page-break-inside: avoid;
+  }
+
+  .field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .field-label {
+    font-size: 10pt;
+    color: #333;
+    flex: 1;
+  }
+
+  .field-value {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    text-align: right;
+    min-width: 150px;
+    font-size: 11pt;
+  }
+
+  .total-row {
+    background-color: #d9e6f2;
+    font-weight: bold;
+    font-size: 12pt;
+    padding: 12px 10px;
+    border-top: 2px solid #003366;
+  }
+
+  .partnership-details-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+  }
+
+  .partnership-details-table td {
+    padding: 8px;
+    border: 1px solid #ccc;
+  }
+
+  .partnership-details-table td:first-child {
+    background-color: #f0f0f0;
+    font-weight: bold;
+    width: 200px;
+  }
+
+  .partner-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+    font-size: 10pt;
+  }
+
+  .partner-table th {
+    background-color: #003366;
+    color: white;
+    padding: 10px;
+    text-align: left;
+  }
+
+  .partner-table td {
+    padding: 8px;
+    border-bottom: 1px solid #ccc;
+  }
+
+  .partner-table tr:hover {
+    background-color: #f9f9f9;
+  }
+
+  .disclaimer {
+    background-color: #fff3cd;
+    border: 2px solid #ffc107;
+    padding: 15px;
+    margin: 20px 0;
+    font-size: 10pt;
+  }
+
+  .allocation-summary {
+    background-color: #e3f2fd;
+    border: 2px solid #2196f3;
+    padding: 15px;
+    margin: 20px 0;
+  }
+
+  .tax-summary {
+    background-color: #e8f5e9;
+    border: 3px solid #4caf50;
+    padding: 20px;
+    margin: 30px 0;
+    text-align: center;
+  }
+
+  .final-amount {
+    font-size: 20pt;
+    font-weight: bold;
+    color: #2e7d32;
+    margin: 10px 0;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+{% endblock %}
+
+{% block document_content %}
+
+<!-- Disclaimer -->
+<div class="disclaimer">
+  <strong>⚠️ IMPORTANT NOTICE:</strong> This document is a preparation tool for organizing partnership tax information. 
+  <strong>It is NOT an official ATO partnership tax return form</strong> and cannot be used for direct lodgement. 
+  You must lodge through ATO portals or a registered tax agent.
+</div>
+
+<!-- Partnership Details -->
+<div class="form-section">
+  <div class="section-title">PARTNERSHIP DETAILS</div>
+  
+  <table class="partnership-details-table">
+    <tr>
+      <td>Partnership Name</td>
+      <td style="font-weight: bold; font-size: 12pt;">{{ partnershipDetails.partnershipName }}</td>
+    </tr>
+    <tr>
+      <td>Tax File Number (TFN)</td>
+      <td style="font-family: 'Courier New', monospace; font-weight: bold;">
+        {{ partnershipDetails.tfn | default: "Not Provided" }}
+      </td>
+    </tr>
+    <tr>
+      <td>Australian Business Number (ABN)</td>
+      <td style="font-family: 'Courier New', monospace; font-weight: bold;">
+        {{ partnershipDetails.abn | default: "Not Provided" }}
+      </td>
+    </tr>
+    <tr>
+      <td>Business Activity</td>
+      <td>{{ partnershipDetails.businessActivity | default: "Not Specified" }}</td>
+    </tr>
+    <tr>
+      <td>Industry Code</td>
+      <td>{{ partnershipDetails.industryCode | default: "Not Specified" }}</td>
+    </tr>
+    <tr>
+      <td>Business Address</td>
+      <td>{{ partnershipDetails.businessAddress }}</td>
+    </tr>
+  </table>
+</div>
+
+<!-- Income -->
+<div class="form-section">
+  <div class="section-title">PARTNERSHIP INCOME</div>
+  
+  <div class="field-row">
+    <div class="field-label">Sales revenue</div>
+    <div class="field-value">${{ income.salesRevenue | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Service revenue</div>
+    <div class="field-value">${{ income.serviceRevenue | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Interest income</div>
+    <div class="field-value">${{ income.interestIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Rental income</div>
+    <div class="field-value">${{ income.rentalIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Other income</div>
+    <div class="field-value">${{ income.otherIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row">
+    <div class="field-label">TOTAL INCOME</div>
+    <div class="field-value">${{ income.totalIncome | round: 2 | format_number }}</div>
+  </div>
+</div>
+
+<!-- Deductions -->
+<div class="form-section">
+  <div class="section-title">PARTNERSHIP DEDUCTIONS</div>
+  
+  <div class="field-row">
+    <div class="field-label">Cost of goods sold</div>
+    <div class="field-value">${{ deductions.costOfGoodsSold | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Contractor payments</div>
+    <div class="field-value">${{ deductions.contractorPayments | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Rent expense</div>
+    <div class="field-value">${{ deductions.rent | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Interest expenses</div>
+    <div class="field-value">${{ deductions.interestExpenses | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Depreciation</div>
+    <div class="field-value">${{ deductions.depreciation | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Motor vehicle expenses</div>
+    <div class="field-value">${{ deductions.motorVehicleExpenses | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Repairs and maintenance</div>
+    <div class="field-value">${{ deductions.repairsAndMaintenance | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Other expenses</div>
+    <div class="field-value">${{ deductions.otherExpenses | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row">
+    <div class="field-label">TOTAL DEDUCTIONS</div>
+    <div class="field-value">${{ deductions.totalDeductions | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row" style="background-color: #c8e6c9;">
+    <div class="field-label">NET PARTNERSHIP INCOME</div>
+    <div class="field-value">${{ calculations.netIncome | round: 2 | format_number }}</div>
+  </div>
+</div>
+
+<!-- Partners & Allocations -->
+<div class="page-break"></div>
+
+<div class="form-section">
+  <div class="section-title">PARTNER ALLOCATIONS</div>
+  
+  {% if partners.size > 0 %}
+  <table class="partner-table">
+    <thead>
+      <tr>
+        <th>Partner Name</th>
+        <th>TFN</th>
+        <th style="text-align: right;">Share %</th>
+        <th style="text-align: right;">Share of Income</th>
+        <th style="text-align: right;">Share of Deductions</th>
+        <th style="text-align: right;">Net Share</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for partner in partners %}
+      <tr>
+        <td>{{ partner.name }}</td>
+        <td style="font-family: 'Courier New', monospace;">{{ partner.tfn | default: "Not Provided" }}</td>
+        <td style="text-align: right; font-family: 'Courier New', monospace;">{{ partner.sharePercentage }}%</td>
+        <td style="text-align: right; font-family: 'Courier New', monospace;">
+          ${{ partner.shareOfIncome | round: 2 | format_number }}
+        </td>
+        <td style="text-align: right; font-family: 'Courier New', monospace;">
+          ${{ partner.shareOfDeductions | round: 2 | format_number }}
+        </td>
+        <td style="text-align: right; font-family: 'Courier New', monospace; font-weight: bold;">
+          ${{ partner.netShare | round: 2 | format_number }}
+        </td>
+      </tr>
+      {% endfor %}
+      <tr class="total-row">
+        <td colspan="5" style="text-align: right; padding-right: 10px;">TOTAL ALLOCATED:</td>
+        <td style="text-align: right; font-family: 'Courier New', monospace; font-weight: bold;">
+          ${{ calculations.totalAllocated | round: 2 | format_number }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  {% else %}
+  <p style="padding: 20px; background-color: #f9f9f9; border: 1px solid #ccc; text-align: center;">
+    No partner allocations recorded
+  </p>
+  {% endif %}
+</div>
+
+<!-- Allocation Summary -->
+<div class="form-section">
+  <div class="allocation-summary">
+    <h3 style="color: #1565c0; margin-bottom: 15px;">ALLOCATION SUMMARY</h3>
+    
+    <div class="field-row" style="border-bottom: 1px solid #2196f3;">
+      <div class="field-label">Net Partnership Income</div>
+      <div class="field-value">${{ calculations.netIncome | round: 2 | format_number }}</div>
+    </div>
+
+    <div class="field-row" style="border-bottom: 1px solid #2196f3;">
+      <div class="field-label">Less: Total Allocated to Partners</div>
+      <div class="field-value">${{ calculations.totalAllocated | round: 2 | format_number }}</div>
+    </div>
+
+    <div class="field-row total-row" style="background-color: #bbdefb; border-top: 2px solid #2196f3;">
+      <div class="field-label">UNALLOCATED AMOUNT</div>
+      <div class="field-value">${{ calculations.unallocatedAmount | round: 2 | format_number }}</div>
+    </div>
+
+    {% if calculations.unallocatedAmount != 0 %}
+    <p style="margin-top: 15px; padding: 10px; background-color: #fff3cd; border-left: 4px solid #ffc107;">
+      <strong>Note:</strong> The unallocated amount should be zero. Please verify partner allocations match net partnership income.
+    </p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Tax Summary -->
+<div class="tax-summary">
+  <h3>PARTNERSHIP TAX SUMMARY</h3>
+  <p style="font-size: 14pt; margin: 10px 0;">Total Income</p>
+  <div class="final-amount">${{ income.totalIncome | round: 2 | format_number }}</div>
+  
+  <p style="font-size: 14pt; margin: 10px 0;">Total Deductions</p>
+  <div class="final-amount">${{ deductions.totalDeductions | round: 2 | format_number }}</div>
+  
+  <p style="font-size: 14pt; margin: 10px 0;">Net Partnership Income</p>
+  <div class="final-amount">${{ calculations.netIncome | round: 2 | format_number }}</div>
+  
+  <p style="font-size: 9pt; margin-top: 15px; color: #666;">
+    Partnership income is allocated to partners who report it on their individual tax returns.
+  </p>
+  <p style="font-size: 9pt; color: #666;">
+    This is an estimate only. Final assessment by ATO may differ.
+  </p>
+</div>
+
+<!-- Partner Address Details -->
+{% if partners.size > 0 %}
+<div class="form-section">
+  <div class="section-title">PARTNER CONTACT DETAILS</div>
+  
+  <table class="partner-table">
+    <thead>
+      <tr>
+        <th>Partner Name</th>
+        <th>Address</th>
+        <th>TFN</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for partner in partners %}
+      <tr>
+        <td>{{ partner.name }}</td>
+        <td>{{ partner.address | default: "Not Provided" }}</td>
+        <td style="font-family: 'Courier New', monospace;">{{ partner.tfn | default: "Not Provided" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Generation Info -->
+<div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid #ccc; font-size: 9pt; color: #666;">
+  <p><strong>Document Generated:</strong> {{ generatedDate | date: "%d %B %Y at %H:%M" }}</p>
+  <p><strong>Partnership:</strong> {{ partnershipDetails.partnershipName }}</p>
+  <p><strong>TFN:</strong> {{ partnershipDetails.tfn }} | <strong>ABN:</strong> {{ partnershipDetails.abn }}</p>
+  <p><strong>Tax Year:</strong> {{ taxYear }}</p>
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,348 @@
+{% layout "_base.liquid" %}
+
+{% assign document_title = "Company Tax Return" %}
+{% assign document_subtitle = "Australian Taxation Office - For the year ending 30 June " | append: taxYear %}
+
+{% block additional_styles %}
+<style>
+  .ato-form {
+    background-color: white;
+    border: 2px solid #003366;
+  }
+
+  .ato-header {
+    background-color: #003366;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-size: 18pt;
+    font-weight: bold;
+  }
+
+  .form-section {
+    margin: 20px 0;
+    page-break-inside: avoid;
+  }
+
+  .section-title {
+    background-color: #e6f2ff;
+    color: #003366;
+    padding: 10px;
+    font-weight: bold;
+    font-size: 12pt;
+    border-left: 4px solid #003366;
+    margin-bottom: 15px;
+  }
+
+  .field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .field-row:hover {
+    background-color: #f9f9f9;
+  }
+
+  .field-label {
+    font-size: 10pt;
+    color: #333;
+    flex: 1;
+  }
+
+  .field-value {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    text-align: right;
+    min-width: 150px;
+    font-size: 11pt;
+  }
+
+  .total-row {
+    background-color: #d9e6f2;
+    font-weight: bold;
+    font-size: 12pt;
+    padding: 12px 10px;
+    border-top: 2px solid #003366;
+  }
+
+  .company-details-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+  }
+
+  .company-details-table td {
+    padding: 8px;
+    border: 1px solid #ccc;
+  }
+
+  .company-details-table td:first-child {
+    background-color: #f0f0f0;
+    font-weight: bold;
+    width: 200px;
+  }
+
+  .disclaimer {
+    background-color: #fff3cd;
+    border: 2px solid #ffc107;
+    padding: 15px;
+    margin: 20px 0;
+    font-size: 10pt;
+  }
+
+  .tax-summary {
+    background-color: #e8f5e9;
+    border: 3px solid #4caf50;
+    padding: 20px;
+    margin: 30px 0;
+    text-align: center;
+  }
+
+  .tax-summary h3 {
+    color: #2e7d32;
+    margin-bottom: 15px;
+  }
+
+  .final-amount {
+    font-size: 24pt;
+    font-weight: bold;
+    color: #2e7d32;
+    margin: 10px 0;
+  }
+
+  .franking-box {
+    background-color: #f3e5f5;
+    border: 2px solid #9c27b0;
+    padding: 15px;
+    margin: 20px 0;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+{% endblock %}
+
+{% block document_content %}
+
+<!-- Disclaimer -->
+<div class="disclaimer">
+  <strong>⚠️ IMPORTANT NOTICE:</strong> This document is a preparation tool for organizing company tax information. 
+  <strong>It is NOT an official ATO company tax return form</strong> and cannot be used for direct lodgement. 
+  You must lodge through ATO portals or a registered tax agent.
+</div>
+
+<!-- Company Details -->
+<div class="form-section">
+  <div class="section-title">COMPANY DETAILS</div>
+  
+  <table class="company-details-table">
+    <tr>
+      <td>Company Name</td>
+      <td style="font-weight: bold; font-size: 12pt;">{{ companyDetails.companyName }}</td>
+    </tr>
+    <tr>
+      <td>Australian Company Number (ACN)</td>
+      <td style="font-family: 'Courier New', monospace; font-weight: bold;">
+        {{ companyDetails.acn | default: "Not Provided" }}
+      </td>
+    </tr>
+    <tr>
+      <td>Australian Business Number (ABN)</td>
+      <td style="font-family: 'Courier New', monospace; font-weight: bold;">
+        {{ companyDetails.abn | default: "Not Provided" }}
+      </td>
+    </tr>
+    <tr>
+      <td>Tax File Number (TFN)</td>
+      <td style="font-family: 'Courier New', monospace; font-weight: bold;">
+        {{ companyDetails.tfn | default: "Not Provided" }}
+      </td>
+    </tr>
+    <tr>
+      <td>Company Type</td>
+      <td>{{ companyDetails.companyType }}</td>
+    </tr>
+    <tr>
+      <td>Industry Code</td>
+      <td>{{ companyDetails.industryCode | default: "Not Specified" }}</td>
+    </tr>
+    <tr>
+      <td>Registered Address</td>
+      <td>{{ companyDetails.registeredAddress }}</td>
+    </tr>
+  </table>
+</div>
+
+<!-- Income -->
+<div class="form-section">
+  <div class="section-title">INCOME</div>
+  
+  <div class="field-row">
+    <div class="field-label">Sales revenue</div>
+    <div class="field-value">${{ income.salesRevenue | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Interest income</div>
+    <div class="field-value">${{ income.interestIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Dividend income</div>
+    <div class="field-value">${{ income.dividendIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Rental income</div>
+    <div class="field-value">${{ income.rentalIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Other income</div>
+    <div class="field-value">${{ income.otherIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row">
+    <div class="field-label">TOTAL INCOME</div>
+    <div class="field-value">${{ income.totalIncome | round: 2 | format_number }}</div>
+  </div>
+</div>
+
+<!-- Deductions -->
+<div class="form-section">
+  <div class="section-title">DEDUCTIONS</div>
+  
+  <div class="field-row">
+    <div class="field-label">Cost of goods sold</div>
+    <div class="field-value">${{ deductions.costOfGoodsSold | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Salaries and wages</div>
+    <div class="field-value">${{ deductions.salariesWages | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Superannuation</div>
+    <div class="field-value">${{ deductions.superannuation | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Rent expense</div>
+    <div class="field-value">${{ deductions.rent | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Interest expenses</div>
+    <div class="field-value">${{ deductions.interestExpenses | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Depreciation</div>
+    <div class="field-value">${{ deductions.depreciation | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Bad debts</div>
+    <div class="field-value">${{ deductions.badDebts | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Other expenses</div>
+    <div class="field-value">${{ deductions.otherExpenses | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row">
+    <div class="field-label">TOTAL DEDUCTIONS</div>
+    <div class="field-value">${{ deductions.totalDeductions | round: 2 | format_number }}</div>
+  </div>
+</div>
+
+<!-- Tax Calculation -->
+<div class="form-section">
+  <div class="section-title">TAX CALCULATION</div>
+  
+  <div class="field-row">
+    <div class="field-label">Total Income</div>
+    <div class="field-value">${{ income.totalIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Less: Total Deductions</div>
+    <div class="field-value">${{ deductions.totalDeductions | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row">
+    <div class="field-label">TAXABLE INCOME</div>
+    <div class="field-value">${{ calculations.taxableIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Tax Rate</div>
+    <div class="field-value">{{ calculations.taxRate | times: 100 }}%</div>
+  </div>
+
+  <div class="field-row total-row" style="background-color: #c8e6c9;">
+    <div class="field-label">TAX ON INCOME</div>
+    <div class="field-value">${{ calculations.taxOnIncome | round: 2 | format_number }}</div>
+  </div>
+</div>
+
+<!-- Franking Account -->
+<div class="form-section">
+  <div class="section-title">FRANKING ACCOUNT</div>
+  
+  <div class="franking-box">
+    <div class="field-row" style="border-bottom: 1px solid #9c27b0;">
+      <div class="field-label">Opening balance</div>
+      <div class="field-value">${{ frankingAccount.openingBalance | round: 2 | format_number }}</div>
+    </div>
+
+    <div class="field-row" style="border-bottom: 1px solid #9c27b0;">
+      <div class="field-label">Franking credits from dividends received</div>
+      <div class="field-value">${{ frankingAccount.frankingCreditsFromDividends | round: 2 | format_number }}</div>
+    </div>
+
+    <div class="field-row" style="border-bottom: 1px solid #9c27b0;">
+      <div class="field-label">Tax paid</div>
+      <div class="field-value">${{ frankingAccount.taxPaid | round: 2 | format_number }}</div>
+    </div>
+
+    <div class="field-row" style="border-bottom: 1px solid #9c27b0;">
+      <div class="field-label">Less: Franking debits from dividends paid</div>
+      <div class="field-value">${{ frankingAccount.frankingDebitsToDividends | round: 2 | format_number }}</div>
+    </div>
+
+    <div class="field-row total-row" style="background-color: #d1c4e9; border-top: 2px solid #9c27b0;">
+      <div class="field-label">CLOSING BALANCE</div>
+      <div class="field-value">${{ frankingAccount.closingBalance | round: 2 | format_number }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Summary -->
+<div class="tax-summary">
+  <h3>COMPANY TAX SUMMARY</h3>
+  <p style="font-size: 14pt; margin: 10px 0;">Taxable Income</p>
+  <div class="final-amount">${{ calculations.taxableIncome | round: 2 | format_number }}</div>
+  <p style="font-size: 14pt; margin: 10px 0;">Tax Payable ({{ calculations.taxRate | times: 100 }}%)</p>
+  <div class="final-amount">${{ calculations.taxOnIncome | round: 2 | format_number }}</div>
+  <p style="font-size: 9pt; margin-top: 15px; color: #666;">
+    This is an estimate only. Final assessment by ATO may differ.
+  </p>
+</div>
+
+<!-- Generation Info -->
+<div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid #ccc; font-size: 9pt; color: #666;">
+  <p><strong>Document Generated:</strong> {{ generatedDate | date: "%d %B %Y at %H:%M" }}</p>
+  <p><strong>Company:</strong> {{ companyDetails.companyName }}</p>
+  <p><strong>ACN:</strong> {{ companyDetails.acn }} | <strong>ABN:</strong> {{ companyDetails.abn }}</p>
+  <p><strong>Tax Year:</strong> {{ taxYear }}</p>
+</div>
+
+{% endblock %}
+

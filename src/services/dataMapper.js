@@ -1242,6 +1242,63 @@ class DataMapper {
   }
 
   /**
+   * Extract amount from data section (for numeric fields)
+   * @param {Object} data - Data section
+   * @param {string} key - Key name
+   * @returns {number} Extracted amount as number
+   */
+  extractAmount(data, key) {
+    if (!data || !data[key]) return 0;
+    
+    // Check if it's a nested object with amount field
+    if (typeof data[key] === 'object' && data[key].amount !== undefined) {
+      return parseFloat(data[key].amount) || 0;
+    }
+    
+    // Try to parse as number directly
+    return parseFloat(data[key]) || 0;
+  }
+
+  /**
+   * Extract raw value from data section (returns the actual stored value, not description)
+   * @param {Object} data - Data section
+   * @param {string} key - Key name
+   * @returns {string} Extracted raw value
+   */
+  extractRawValue(data, key) {
+    if (!data || !data[key]) return '';
+    
+    // Check if it's a nested object
+    if (typeof data[key] === 'object') {
+      // CSV structure: section,category,code,description,amount
+      // For text fields: description=actual text value, amount=0 (numeric conversion failed)
+      // For numeric fields: description=label, amount=actual number
+      
+      // Prefer description if it's meaningful (not empty, not '0', and not a generic label)
+      const desc = String(data[key].description || '');
+      const amt = data[key].amount;
+      
+      // If amount is non-zero number, likely numeric field - use amount
+      if (amt !== undefined && amt !== 0 && amt !== null) {
+        return String(amt);
+      }
+      
+      // Otherwise use description if it's meaningful
+      if (desc && desc !== '' && desc !== '0') {
+        return desc;
+      }
+      
+      // Last resort: code field
+      if (data[key].code !== undefined) {
+        return String(data[key].code);
+      }
+    }
+    
+    // Return direct value
+    return String(data[key] || '');
+  }
+
+  /**
    * Extract contractor payment details
    * @param {Object} data - Hierarchical data
    * @returns {Array} Array of contractor objects
@@ -1367,6 +1424,461 @@ class DataMapper {
       declarationName: this.extractFieldValue(declarationSection, 'declarationName'),
       declarationTitle: this.extractFieldValue(declarationSection, 'declarationTitle'),
       declarationDate: this.extractFieldValue(declarationSection, 'declarationDate') || new Date().toISOString().split('T')[0]
+    };
+  }
+
+  /**
+   * Map CSV data to Individual Tax Return template
+   * @param {Object} hierarchicalData - Parsed CSV data
+   * @returns {Object} Individual Tax Return data structure
+   */
+  mapToIndividualTaxReturn(hierarchicalData) {
+    const clientInfo = this.extractClientInfo(hierarchicalData);
+    const personalSection = hierarchicalData.personal || {};
+    const incomeSection = hierarchicalData.income || {};
+    const deductionsSection = hierarchicalData.deductions || {};
+    const offsetsSection = hierarchicalData.offsets || {};
+    const medicareSection = hierarchicalData.medicare || {};
+    
+    // Personal Details
+    const firstName = this.extractRawValue(personalSection.details, 'firstName');
+    const middleName = this.extractRawValue(personalSection.details, 'middleName');
+    const lastName = this.extractRawValue(personalSection.details, 'lastName');
+    const street = this.extractRawValue(personalSection.details, 'street');
+    const residencyStatus = this.extractRawValue(personalSection.details, 'residencyStatus');
+    
+    const personalDetails = {
+      tfn: this.extractRawValue(personalSection.details, 'tfn') || '',
+      name: {
+        firstName: (firstName && firstName !== '0') ? firstName : (clientInfo.name.split(' ')[0] || ''),
+        middleName: (middleName && middleName !== '0') ? middleName : '',
+        lastName: (lastName && lastName !== '0') ? lastName : (clientInfo.name.split(' ').slice(1).join(' ') || '')
+      },
+      dateOfBirth: this.extractRawValue(personalSection.details, 'dateOfBirth') || '',
+      address: {
+        street: (street && street !== '0') ? street : clientInfo.address,
+        suburb: this.extractRawValue(personalSection.details, 'suburb') || '',
+        state: this.extractRawValue(personalSection.details, 'state') || '',
+        postcode: this.extractRawValue(personalSection.details, 'postcode') || ''
+      },
+      residencyStatus: (residencyStatus && residencyStatus !== '0') ? residencyStatus : 'Australian Resident'
+    };
+
+    // Income
+    const income = {
+      salaryWages: {
+        label1: this.extractAmount(incomeSection.salary, '1'),
+        label2: this.extractAmount(incomeSection.salary, '2')
+      },
+      allowances: this.extractAmount(incomeSection.salary, '2'),
+      employmentTerminationPayments: this.extractAmount(incomeSection.employment, 'etp'),
+      businessIncome: this.extractAmount(incomeSection.business, '15'),
+      distributionsPartnerships: this.extractAmount(incomeSection.distributions, '16'),
+      distributionsTrusts: this.extractAmount(incomeSection.distributions, '17'),
+      dividends: {
+        franked: this.extractAmount(incomeSection.dividends, '11U'),
+        unfranked: this.extractAmount(incomeSection.dividends, '11A'),
+        frankingCredits: this.extractAmount(incomeSection.dividends, '11V')
+      },
+      interest: this.extractAmount(incomeSection.interest, '10'),
+      rentalIncome: this.extractAmount(incomeSection.rental, '20'),
+      capitalGains: this.extractAmount(incomeSection.capital, '18'),
+      foreignIncome: this.extractAmount(incomeSection.foreign, '20A'),
+      otherIncome: this.extractAmount(incomeSection.other, '24')
+    };
+    
+    // Calculate total income
+    income.totalIncome = income.salaryWages.label1 + income.allowances + 
+      income.employmentTerminationPayments + income.businessIncome +
+      income.distributionsPartnerships + income.distributionsTrusts +
+      income.dividends.franked + income.dividends.unfranked +
+      income.interest + income.rentalIncome + income.capitalGains +
+      income.foreignIncome + income.otherIncome;
+
+    // Deductions
+    const deductions = {
+      workRelatedCarExpenses: this.extractAmount(deductionsSection.work, 'D1'),
+      workRelatedTravelExpenses: this.extractAmount(deductionsSection.work, 'D2'),
+      workRelatedClothing: this.extractAmount(deductionsSection.work, 'D3'),
+      workRelatedSelfEducation: this.extractAmount(deductionsSection.work, 'D4'),
+      otherWorkRelatedExpenses: this.extractAmount(deductionsSection.work, 'D5'),
+      lowValuePoolDeduction: this.extractAmount(deductionsSection.depr, 'D6'),
+      interestDeductions: this.extractAmount(deductionsSection.interest, 'D7'),
+      dividendDeductions: this.extractAmount(deductionsSection.dividend, 'D9'),
+      giftsOrDonations: this.extractAmount(deductionsSection.gifts, 'D10'),
+      costOfManagingTaxAffairs: this.extractAmount(deductionsSection.tax, 'D11'),
+      otherDeductions: this.extractAmount(deductionsSection.other, 'D15')
+    };
+    
+    // Calculate total deductions
+    deductions.totalDeductions = Object.values(deductions).reduce((sum, val) => sum + (typeof val === 'number' ? val : 0), 0);
+
+    // Tax Offsets
+    const taxOffsets = {
+      lowIncomeOffset: this.extractAmount(offsetsSection.offsets, 'T1'),
+      lowAndMiddleIncomeOffset: this.extractAmount(offsetsSection.offsets, 'T2'),
+      seniorsPensionersOffset: this.extractAmount(offsetsSection.offsets, 'T3'),
+      dependentSpouseOffset: this.extractAmount(offsetsSection.offsets, 'T4'),
+      foreignTaxOffset: this.extractAmount(offsetsSection.offsets, 'T7')
+    };
+    
+    taxOffsets.totalOffsets = Object.values(taxOffsets).reduce((sum, val) => sum + val, 0);
+
+    // Tax Withheld
+    const taxWithheld = {
+      payg: this.extractAmount(incomeSection.salary, 'paygWithheld'),
+      frankingCredits: income.dividends.frankingCredits,
+      totalWithheld: 0
+    };
+    
+    taxWithheld.totalWithheld = taxWithheld.payg + taxWithheld.frankingCredits;
+
+    // Medicare
+    const medicare = {
+      levyExemption: this.extractRawValue(medicareSection.medicare, 'exemption') === 'true' || false,
+      surchargeDependents: parseInt(this.extractRawValue(medicareSection.medicare, 'dependents')) || 0,
+      privateHealthInsurance: this.extractRawValue(medicareSection.medicare, 'privateHealth') === 'true' || false
+    };
+
+    // Calculations
+    const taxableIncome = Math.max(0, income.totalIncome - deductions.totalDeductions);
+    const taxOnIncome = this.calculateIncomeTax(taxableIncome);
+    const medicareLevy = medicare.levyExemption ? 0 : taxableIncome * 0.02;
+    const totalTaxPayable = taxOnIncome + medicareLevy;
+    const lessOffsets = Math.max(0, totalTaxPayable - taxOffsets.totalOffsets);
+    const lessCredits = lessOffsets - taxWithheld.totalWithheld;
+    
+    const calculations = {
+      taxableIncome: Math.round(taxableIncome * 100) / 100,
+      taxOnIncome: Math.round(taxOnIncome * 100) / 100,
+      medicareLevy: Math.round(medicareLevy * 100) / 100,
+      totalTaxPayable: Math.round(totalTaxPayable * 100) / 100,
+      lessOffsets: Math.round(lessOffsets * 100) / 100,
+      lessCredits: Math.round(taxWithheld.totalWithheld * 100) / 100,
+      taxPayableOrRefund: Math.round(lessCredits * 100) / 100
+    };
+
+    // Schedules
+    const schedules = {
+      hasBusinessIncome: income.businessIncome > 0,
+      hasCapitalGains: income.capitalGains > 0,
+      hasRentalProperty: income.rentalIncome > 0,
+      hasForeignIncome: income.foreignIncome > 0
+    };
+
+    return {
+      clientInfo,
+      taxYear: this.extractRawValue(personalSection.details, 'taxYear') || '2024',
+      personalDetails,
+      income,
+      deductions,
+      taxOffsets,
+      taxWithheld,
+      medicare,
+      calculations,
+      schedules,
+      generatedDate: new Date().toISOString(),
+      documentType: 'Individual Tax Return'
+    };
+  }
+
+  /**
+   * Calculate Australian income tax using 2024 rates
+   * @param {number} taxableIncome - Taxable income
+   * @returns {number} Tax amount
+   */
+  calculateIncomeTax(taxableIncome) {
+    if (taxableIncome <= 18200) {
+      return 0;
+    } else if (taxableIncome <= 45000) {
+      return (taxableIncome - 18200) * 0.19;
+    } else if (taxableIncome <= 120000) {
+      return 5092 + (taxableIncome - 45000) * 0.325;
+    } else if (taxableIncome <= 180000) {
+      return 29467 + (taxableIncome - 120000) * 0.37;
+    } else {
+      return 51667 + (taxableIncome - 180000) * 0.45;
+    }
+  }
+
+  /**
+   * Map CSV data to Company Tax Return template
+   * @param {Object} hierarchicalData - Parsed CSV data
+   * @returns {Object} Company Tax Return data structure
+   */
+  mapToCompanyTaxReturn(hierarchicalData) {
+    const clientInfo = this.extractClientInfo(hierarchicalData);
+    const companySection = hierarchicalData.company || {};
+    const incomeSection = hierarchicalData.income || {};
+    const deductionsSection = hierarchicalData.deductions || {};
+    const frankingSection = hierarchicalData.franking || {};
+    
+    // Company Details
+    const companyDetails = {
+      acn: this.extractFieldValue(companySection.details, 'acn') || '',
+      abn: this.extractFieldValue(companySection.details, 'abn') || clientInfo.abn,
+      tfn: this.extractFieldValue(companySection.details, 'tfn') || '',
+      companyName: clientInfo.name,
+      companyType: this.extractFieldValue(companySection.details, 'companyType') || 'Private',
+      industryCode: this.extractFieldValue(companySection.details, 'industryCode') || '',
+      registeredAddress: clientInfo.address
+    };
+
+    // Income
+    const income = {
+      salesRevenue: parseFloat(this.extractFieldValue(incomeSection.revenue, 'salesRevenue')) || 0,
+      interestIncome: parseFloat(this.extractFieldValue(incomeSection.revenue, 'interest')) || 0,
+      dividendIncome: parseFloat(this.extractFieldValue(incomeSection.revenue, 'dividends')) || 0,
+      rentalIncome: parseFloat(this.extractFieldValue(incomeSection.revenue, 'rental')) || 0,
+      otherIncome: parseFloat(this.extractFieldValue(incomeSection.revenue, 'other')) || 0
+    };
+    
+    income.totalIncome = Object.values(income).reduce((sum, val) => sum + val, 0);
+
+    // Deductions
+    const deductions = {
+      costOfGoodsSold: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'cogs')) || 0,
+      salariesWages: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'salaries')) || 0,
+      superannuation: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'super')) || 0,
+      rent: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'rent')) || 0,
+      interestExpenses: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'interest')) || 0,
+      depreciation: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'depreciation')) || 0,
+      badDebts: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'badDebts')) || 0,
+      otherExpenses: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'other')) || 0
+    };
+    
+    deductions.totalDeductions = Object.values(deductions).reduce((sum, val) => sum + val, 0);
+
+    // Franking Account
+    const frankingAccount = {
+      openingBalance: parseFloat(this.extractFieldValue(frankingSection.account, 'opening')) || 0,
+      frankingCreditsFromDividends: parseFloat(this.extractFieldValue(frankingSection.account, 'creditsReceived')) || 0,
+      frankingDebitsToDividends: parseFloat(this.extractFieldValue(frankingSection.account, 'debitsAllocated')) || 0,
+      taxPaid: parseFloat(this.extractFieldValue(frankingSection.account, 'taxPaid')) || 0,
+      closingBalance: 0
+    };
+    
+    frankingAccount.closingBalance = frankingAccount.openingBalance + 
+      frankingAccount.frankingCreditsFromDividends + 
+      frankingAccount.taxPaid - 
+      frankingAccount.frankingDebitsToDividends;
+
+    // Calculations
+    const taxableIncome = Math.max(0, income.totalIncome - deductions.totalDeductions);
+    const companyTaxRate = 0.25; // 25% for base rate entities, 30% for others
+    const taxOnIncome = taxableIncome * companyTaxRate;
+    
+    const calculations = {
+      taxableIncome: Math.round(taxableIncome * 100) / 100,
+      taxRate: companyTaxRate,
+      taxOnIncome: Math.round(taxOnIncome * 100) / 100,
+      frankingCreditsAvailable: Math.round(frankingAccount.closingBalance * 100) / 100
+    };
+
+    return {
+      clientInfo,
+      taxYear: this.extractFieldValue(companySection.details, 'taxYear') || '2024',
+      companyDetails,
+      income,
+      deductions,
+      frankingAccount,
+      calculations,
+      generatedDate: new Date().toISOString(),
+      documentType: 'Company Tax Return'
+    };
+  }
+
+  /**
+   * Map CSV data to Trust Tax Return template
+   * @param {Object} hierarchicalData - Parsed CSV data
+   * @returns {Object} Trust Tax Return data structure
+   */
+  mapToTrustTaxReturn(hierarchicalData) {
+    const clientInfo = this.extractClientInfo(hierarchicalData);
+    const trustSection = hierarchicalData.trust || {};
+    const incomeSection = hierarchicalData.income || {};
+    const deductionsSection = hierarchicalData.deductions || {};
+    const beneficiariesSection = hierarchicalData.beneficiaries || {};
+    
+    // Trust Details
+    const trustDetails = {
+      tfn: this.extractFieldValue(trustSection.details, 'tfn') || '',
+      abn: this.extractFieldValue(trustSection.details, 'abn') || clientInfo.abn,
+      trustName: clientInfo.name,
+      trustType: this.extractFieldValue(trustSection.details, 'trustType') || 'Discretionary Trust',
+      establishmentDate: this.extractFieldValue(trustSection.details, 'establishmentDate') || '',
+      trusteeType: this.extractFieldValue(trustSection.details, 'trusteeType') || 'Individual',
+      trusteeName: this.extractFieldValue(trustSection.details, 'trusteeName') || ''
+    };
+
+    // Income
+    const income = {
+      businessIncome: parseFloat(this.extractFieldValue(incomeSection.revenue, 'business')) || 0,
+      dividends: {
+        franked: parseFloat(this.extractFieldValue(incomeSection.revenue, 'frankedDividends')) || 0,
+        unfranked: parseFloat(this.extractFieldValue(incomeSection.revenue, 'unfrankedDividends')) || 0,
+        frankingCredits: parseFloat(this.extractFieldValue(incomeSection.revenue, 'frankingCredits')) || 0
+      },
+      interest: parseFloat(this.extractFieldValue(incomeSection.revenue, 'interest')) || 0,
+      rentalIncome: parseFloat(this.extractFieldValue(incomeSection.revenue, 'rental')) || 0,
+      capitalGains: parseFloat(this.extractFieldValue(incomeSection.revenue, 'capitalGains')) || 0,
+      otherIncome: parseFloat(this.extractFieldValue(incomeSection.revenue, 'other')) || 0
+    };
+    
+    income.totalIncome = income.businessIncome + income.dividends.franked + 
+      income.dividends.unfranked + income.interest + income.rentalIncome + 
+      income.capitalGains + income.otherIncome;
+
+    // Deductions
+    const deductions = {
+      accountingFees: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'accounting')) || 0,
+      bankCharges: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'bankCharges')) || 0,
+      depreciation: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'depreciation')) || 0,
+      insurance: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'insurance')) || 0,
+      interestExpenses: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'interest')) || 0,
+      legalFees: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'legal')) || 0,
+      otherExpenses: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'other')) || 0
+    };
+    
+    deductions.totalDeductions = Object.values(deductions).reduce((sum, val) => sum + val, 0);
+
+    // Net Income
+    const netIncome = Math.max(0, income.totalIncome - deductions.totalDeductions);
+
+    // Beneficiaries - Parse beneficiary distribution data
+    const beneficiaries = [];
+    const beneficiaryData = beneficiariesSection.beneficiaries || {};
+    
+    Object.keys(beneficiaryData).forEach(key => {
+      const beneficiary = beneficiaryData[key];
+      if (beneficiary && beneficiary.name) {
+        beneficiaries.push({
+          name: this.extractFieldValue(beneficiary, 'name') || '',
+          tfn: this.extractFieldValue(beneficiary, 'tfn') || '',
+          relationship: this.extractFieldValue(beneficiary, 'relationship') || '',
+          sharePercentage: parseFloat(this.extractFieldValue(beneficiary, 'percentage')) || 0,
+          amountDistributed: parseFloat(this.extractFieldValue(beneficiary, 'amount')) || 0
+        });
+      }
+    });
+
+    // Calculate total distributions
+    const totalDistributions = beneficiaries.reduce((sum, b) => sum + b.amountDistributed, 0);
+    const undistributedIncome = Math.max(0, netIncome - totalDistributions);
+
+    const calculations = {
+      netIncome: Math.round(netIncome * 100) / 100,
+      totalDistributions: Math.round(totalDistributions * 100) / 100,
+      undistributedIncome: Math.round(undistributedIncome * 100) / 100,
+      trustTaxPayable: Math.round(undistributedIncome * 0.47 * 100) / 100 // Top marginal rate on undistributed
+    };
+
+    return {
+      clientInfo,
+      taxYear: this.extractFieldValue(trustSection.details, 'taxYear') || '2024',
+      trustDetails,
+      income,
+      deductions,
+      beneficiaries,
+      calculations,
+      generatedDate: new Date().toISOString(),
+      documentType: 'Trust Tax Return'
+    };
+  }
+
+  /**
+   * Map CSV data to Partnership Tax Return template
+   * @param {Object} hierarchicalData - Parsed CSV data
+   * @returns {Object} Partnership Tax Return data structure
+   */
+  mapToPartnershipTaxReturn(hierarchicalData) {
+    const clientInfo = this.extractClientInfo(hierarchicalData);
+    const partnershipSection = hierarchicalData.partnership || {};
+    const incomeSection = hierarchicalData.income || {};
+    const deductionsSection = hierarchicalData.deductions || {};
+    const partnersSection = hierarchicalData.partners || {};
+    
+    // Partnership Details
+    const partnershipDetails = {
+      tfn: this.extractFieldValue(partnershipSection.details, 'tfn') || '',
+      abn: this.extractFieldValue(partnershipSection.details, 'abn') || clientInfo.abn,
+      partnershipName: clientInfo.name,
+      businessActivity: this.extractFieldValue(partnershipSection.details, 'businessActivity') || '',
+      industryCode: this.extractFieldValue(partnershipSection.details, 'industryCode') || '',
+      businessAddress: clientInfo.address
+    };
+
+    // Income
+    const income = {
+      salesRevenue: parseFloat(this.extractFieldValue(incomeSection.revenue, 'sales')) || 0,
+      serviceRevenue: parseFloat(this.extractFieldValue(incomeSection.revenue, 'services')) || 0,
+      interestIncome: parseFloat(this.extractFieldValue(incomeSection.revenue, 'interest')) || 0,
+      rentalIncome: parseFloat(this.extractFieldValue(incomeSection.revenue, 'rental')) || 0,
+      otherIncome: parseFloat(this.extractFieldValue(incomeSection.revenue, 'other')) || 0
+    };
+    
+    income.totalIncome = Object.values(income).reduce((sum, val) => sum + val, 0);
+
+    // Deductions
+    const deductions = {
+      costOfGoodsSold: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'cogs')) || 0,
+      contractorPayments: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'contractors')) || 0,
+      rent: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'rent')) || 0,
+      interestExpenses: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'interest')) || 0,
+      depreciation: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'depreciation')) || 0,
+      motorVehicleExpenses: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'motorVehicle')) || 0,
+      repairsAndMaintenance: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'repairs')) || 0,
+      otherExpenses: parseFloat(this.extractFieldValue(deductionsSection.expenses, 'other')) || 0
+    };
+    
+    deductions.totalDeductions = Object.values(deductions).reduce((sum, val) => sum + val, 0);
+
+    // Net Partnership Income
+    const netIncome = Math.max(0, income.totalIncome - deductions.totalDeductions);
+
+    // Partners - Parse partner allocation data
+    const partners = [];
+    const partnerData = partnersSection.partners || {};
+    
+    Object.keys(partnerData).forEach(key => {
+      const partner = partnerData[key];
+      if (partner && partner.name) {
+        partners.push({
+          name: this.extractFieldValue(partner, 'name') || '',
+          tfn: this.extractFieldValue(partner, 'tfn') || '',
+          address: this.extractFieldValue(partner, 'address') || '',
+          sharePercentage: parseFloat(this.extractFieldValue(partner, 'percentage')) || 0,
+          shareOfIncome: parseFloat(this.extractFieldValue(partner, 'income')) || 0,
+          shareOfDeductions: parseFloat(this.extractFieldValue(partner, 'deductions')) || 0,
+          netShare: 0
+        });
+      }
+    });
+
+    // Calculate net share for each partner
+    partners.forEach(partner => {
+      partner.netShare = partner.shareOfIncome - partner.shareOfDeductions;
+    });
+
+    // Verify allocations match net income
+    const totalAllocated = partners.reduce((sum, p) => sum + p.netShare, 0);
+
+    const calculations = {
+      netIncome: Math.round(netIncome * 100) / 100,
+      totalAllocated: Math.round(totalAllocated * 100) / 100,
+      unallocatedAmount: Math.round((netIncome - totalAllocated) * 100) / 100
+    };
+
+    return {
+      clientInfo,
+      taxYear: this.extractFieldValue(partnershipSection.details, 'taxYear') || '2024',
+      partnershipDetails,
+      income,
+      deductions,
+      partners,
+      calculations,
+      generatedDate: new Date().toISOString(),
+      documentType: 'Partnership Tax Return'
     };
   }
 }

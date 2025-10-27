@@ -1,0 +1,551 @@
+{% layout "_base.liquid" %}
+
+{% assign document_title = "Individual Tax Return" %}
+{% assign document_subtitle = "Australian Taxation Office - For the year ending 30 June " | append: taxYear %}
+
+{% block additional_styles %}
+<style>
+  /* ATO Form Styling */
+  .ato-form {
+    background-color: white;
+    border: 2px solid #003366;
+  }
+
+  .ato-header {
+    background-color: #003366;
+    color: white;
+    padding: 15px;
+    text-align: center;
+    font-size: 18pt;
+    font-weight: bold;
+  }
+
+  .form-section {
+    margin: 20px 0;
+    page-break-inside: avoid;
+  }
+
+  .section-title {
+    background-color: #e6f2ff;
+    color: #003366;
+    padding: 10px;
+    font-weight: bold;
+    font-size: 12pt;
+    border-left: 4px solid #003366;
+    margin-bottom: 15px;
+  }
+
+  .field-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .field-row:hover {
+    background-color: #f9f9f9;
+  }
+
+  .field-label {
+    font-size: 10pt;
+    color: #333;
+    flex: 1;
+  }
+
+  .label-number {
+    display: inline-block;
+    background-color: #003366;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-weight: bold;
+    margin-right: 10px;
+    min-width: 30px;
+    text-align: center;
+    font-size: 9pt;
+  }
+
+  .field-value {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    text-align: right;
+    min-width: 150px;
+    font-size: 11pt;
+  }
+
+  .total-row {
+    background-color: #d9e6f2;
+    font-weight: bold;
+    font-size: 12pt;
+    padding: 12px 10px;
+    border-top: 2px solid #003366;
+  }
+
+  .calculation-box {
+    background-color: #fff9e6;
+    border: 2px solid #ffb84d;
+    padding: 15px;
+    margin: 20px 0;
+  }
+
+  .personal-details-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+  }
+
+  .personal-details-table td {
+    padding: 8px;
+    border: 1px solid #ccc;
+  }
+
+  .personal-details-table td:first-child {
+    background-color: #f0f0f0;
+    font-weight: bold;
+    width: 200px;
+  }
+
+  .disclaimer {
+    background-color: #fff3cd;
+    border: 2px solid #ffc107;
+    padding: 15px;
+    margin: 20px 0;
+    font-size: 10pt;
+  }
+
+  .tax-summary {
+    background-color: #e8f5e9;
+    border: 3px solid #4caf50;
+    padding: 20px;
+    margin: 30px 0;
+    text-align: center;
+  }
+
+  .tax-summary h3 {
+    color: #2e7d32;
+    margin-bottom: 15px;
+  }
+
+  .final-amount {
+    font-size: 24pt;
+    font-weight: bold;
+    color: #2e7d32;
+    margin: 10px 0;
+  }
+
+  .refund {
+    color: #2e7d32;
+  }
+
+  .payable {
+    color: #c62828;
+  }
+
+  .schedule-note {
+    background-color: #e3f2fd;
+    padding: 10px;
+    margin: 10px 0;
+    border-left: 4px solid #2196f3;
+    font-size: 9pt;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+{% endblock %}
+
+{% block document_content %}
+
+<!-- Disclaimer -->
+<div class="disclaimer">
+  <strong>⚠️ IMPORTANT NOTICE:</strong> This document is a preparation tool for organizing your tax information. 
+  <strong>It is NOT an official ATO tax return form</strong> and cannot be used for direct lodgement. 
+  You must lodge your tax return through myGov, a registered tax agent, or ATO-approved software.
+</div>
+
+<!-- Page 1: Personal Details & Income -->
+<div class="form-section">
+  <div class="section-title">PERSONAL DETAILS</div>
+  
+  <table class="personal-details-table">
+    <tr>
+      <td>Tax File Number (TFN)</td>
+      <td style="font-family: 'Courier New', monospace; font-size: 14pt; font-weight: bold;">
+        {{ personalDetails.tfn | default: "Not Provided" }}
+      </td>
+    </tr>
+    <tr>
+      <td>Full Name</td>
+      <td>{{ personalDetails.name.firstName }} {{ personalDetails.name.middleName }} {{ personalDetails.name.lastName }}</td>
+    </tr>
+    <tr>
+      <td>Date of Birth</td>
+      <td>{{ personalDetails.dateOfBirth | default: "Not Provided" }}</td>
+    </tr>
+    <tr>
+      <td>Address</td>
+      <td>{{ personalDetails.address.street }}, {{ personalDetails.address.suburb }} {{ personalDetails.address.state }} {{ personalDetails.address.postcode }}</td>
+    </tr>
+    <tr>
+      <td>Residency Status</td>
+      <td>{{ personalDetails.residencyStatus }}</td>
+    </tr>
+  </table>
+</div>
+
+<div class="form-section">
+  <div class="section-title">INCOME</div>
+  
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">1</span> Salary and wages
+    </div>
+    <div class="field-value">${{ income.salaryWages.label1 | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">2</span> Allowances, earnings, tips, directors fees, etc
+    </div>
+    <div class="field-value">${{ income.allowances | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">5</span> Employment termination payments
+    </div>
+    <div class="field-value">${{ income.employmentTerminationPayments | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">10</span> Interest from Australian sources
+    </div>
+    <div class="field-value">${{ income.interest | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">11U</span> Franked dividends
+    </div>
+    <div class="field-value">${{ income.dividends.franked | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">11V</span> Franking credits
+    </div>
+    <div class="field-value">${{ income.dividends.frankingCredits | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">11A</span> Unfranked dividends
+    </div>
+    <div class="field-value">${{ income.dividends.unfranked | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">15</span> Business income
+      {% if schedules.hasBusinessIncome %}
+        <span class="schedule-note">📋 Requires Schedule C - Business Income</span>
+      {% endif %}
+    </div>
+    <div class="field-value">${{ income.businessIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">16</span> Distributions from partnerships
+    </div>
+    <div class="field-value">${{ income.distributionsPartnerships | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">17</span> Distributions from trusts
+    </div>
+    <div class="field-value">${{ income.distributionsTrusts | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">18</span> Net capital gain
+      {% if schedules.hasCapitalGains %}
+        <span class="schedule-note">📋 Requires Schedule D - Capital Gains</span>
+      {% endif %}
+    </div>
+    <div class="field-value">${{ income.capitalGains | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">20</span> Net rental property income/loss
+      {% if schedules.hasRentalProperty %}
+        <span class="schedule-note">📋 Requires Schedule E - Rental Property</span>
+      {% endif %}
+    </div>
+    <div class="field-value">${{ income.rentalIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">20A</span> Foreign source income
+      {% if schedules.hasForeignIncome %}
+        <span class="schedule-note">📋 Requires Foreign Income Schedule</span>
+      {% endif %}
+    </div>
+    <div class="field-value">${{ income.foreignIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">24</span> Other income
+    </div>
+    <div class="field-value">${{ income.otherIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row">
+    <div class="field-label">TOTAL INCOME</div>
+    <div class="field-value">${{ income.totalIncome | round: 2 | format_number }}</div>
+  </div>
+</div>
+
+<!-- Page 2: Deductions & Offsets -->
+<div class="page-break"></div>
+
+<div class="form-section">
+  <div class="section-title">DEDUCTIONS</div>
+  
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">D1</span> Work-related car expenses
+    </div>
+    <div class="field-value">${{ deductions.workRelatedCarExpenses | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">D2</span> Work-related travel expenses
+    </div>
+    <div class="field-value">${{ deductions.workRelatedTravelExpenses | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">D3</span> Work-related clothing, laundry and dry-cleaning expenses
+    </div>
+    <div class="field-value">${{ deductions.workRelatedClothing | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">D4</span> Work-related self-education expenses
+    </div>
+    <div class="field-value">${{ deductions.workRelatedSelfEducation | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">D5</span> Other work-related expenses
+    </div>
+    <div class="field-value">${{ deductions.otherWorkRelatedExpenses | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">D6</span> Low value pool deduction
+    </div>
+    <div class="field-value">${{ deductions.lowValuePoolDeduction | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">D7</span> Interest deductions
+    </div>
+    <div class="field-value">${{ deductions.interestDeductions | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">D9</span> Dividend deductions
+    </div>
+    <div class="field-value">${{ deductions.dividendDeductions | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">D10</span> Gifts or donations
+    </div>
+    <div class="field-value">${{ deductions.giftsOrDonations | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">D11</span> Cost of managing tax affairs
+    </div>
+    <div class="field-value">${{ deductions.costOfManagingTaxAffairs | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">D15</span> Other deductions
+    </div>
+    <div class="field-value">${{ deductions.otherDeductions | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row">
+    <div class="field-label">TOTAL DEDUCTIONS</div>
+    <div class="field-value">${{ deductions.totalDeductions | round: 2 | format_number }}</div>
+  </div>
+</div>
+
+<div class="form-section">
+  <div class="section-title">TAX OFFSETS</div>
+  
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">T1</span> Low income tax offset
+    </div>
+    <div class="field-value">${{ taxOffsets.lowIncomeOffset | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">T2</span> Low and middle income tax offset
+    </div>
+    <div class="field-value">${{ taxOffsets.lowAndMiddleIncomeOffset | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">T3</span> Seniors and pensioners tax offset
+    </div>
+    <div class="field-value">${{ taxOffsets.seniorsPensionersOffset | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">T4</span> Australian superannuation income stream/dependent spouse tax offset
+    </div>
+    <div class="field-value">${{ taxOffsets.dependentSpouseOffset | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">
+      <span class="label-number">T7</span> Foreign income tax offset
+    </div>
+    <div class="field-value">${{ taxOffsets.foreignTaxOffset | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row">
+    <div class="field-label">TOTAL TAX OFFSETS</div>
+    <div class="field-value">${{ taxOffsets.totalOffsets | round: 2 | format_number }}</div>
+  </div>
+</div>
+
+<!-- Page 3: Tax Calculation Summary -->
+<div class="page-break"></div>
+
+<div class="form-section">
+  <div class="section-title">TAX CALCULATION SUMMARY</div>
+  
+  <div class="calculation-box">
+    <table style="width: 100%; font-size: 11pt;">
+      <tr>
+        <td style="padding: 8px;">Total Income</td>
+        <td style="text-align: right; font-family: 'Courier New', monospace; font-weight: bold;">
+          ${{ income.totalIncome | round: 2 | format_number }}
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 8px;">Less: Total Deductions</td>
+        <td style="text-align: right; font-family: 'Courier New', monospace; font-weight: bold;">
+          ${{ deductions.totalDeductions | round: 2 | format_number }}
+        </td>
+      </tr>
+      <tr style="border-top: 2px solid #333;">
+        <td style="padding: 8px; font-weight: bold; font-size: 12pt;">TAXABLE INCOME</td>
+        <td style="text-align: right; font-family: 'Courier New', monospace; font-weight: bold; font-size: 12pt;">
+          ${{ calculations.taxableIncome | round: 2 | format_number }}
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Tax on taxable income</div>
+    <div class="field-value">${{ calculations.taxOnIncome | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Medicare levy (2%)</div>
+    <div class="field-value">${{ calculations.medicareLevy | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row total-row">
+    <div class="field-label">TOTAL TAX PAYABLE</div>
+    <div class="field-value">${{ calculations.totalTaxPayable | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Less: Tax offsets</div>
+    <div class="field-value">${{ taxOffsets.totalOffsets | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Less: PAYG tax withheld</div>
+    <div class="field-value">${{ taxWithheld.payg | round: 2 | format_number }}</div>
+  </div>
+
+  <div class="field-row">
+    <div class="field-label">Less: Franking credits</div>
+    <div class="field-value">${{ taxWithheld.frankingCredits | round: 2 | format_number }}</div>
+  </div>
+</div>
+
+<div class="tax-summary">
+  <h3>TAX ASSESSMENT RESULT</h3>
+  {% if calculations.taxPayableOrRefund < 0 %}
+    <p style="font-size: 16pt; margin: 10px 0;">Estimated Refund</p>
+    <div class="final-amount refund">${{ calculations.taxPayableOrRefund | abs | round: 2 | format_number }}</div>
+  {% else %}
+    <p style="font-size: 16pt; margin: 10px 0;">Tax Payable</p>
+    <div class="final-amount payable">${{ calculations.taxPayableOrRefund | round: 2 | format_number }}</div>
+  {% endif %}
+  <p style="font-size: 9pt; margin-top: 15px; color: #666;">
+    This is an estimate only. Final assessment by ATO may differ.
+  </p>
+</div>
+
+<div class="form-section">
+  <div class="section-title">MEDICARE & PRIVATE HEALTH INSURANCE</div>
+  
+  <table class="personal-details-table">
+    <tr>
+      <td>Medicare Levy Exemption</td>
+      <td>{% if medicare.levyExemption %}Yes{% else %}No{% endif %}</td>
+    </tr>
+    <tr>
+      <td>Private Health Insurance</td>
+      <td>{% if medicare.privateHealthInsurance %}Yes{% else %}No{% endif %}</td>
+    </tr>
+    <tr>
+      <td>Medicare Levy Surcharge Dependents</td>
+      <td>{{ medicare.surchargeDependents }}</td>
+    </tr>
+  </table>
+</div>
+
+<!-- Generation Info -->
+<div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid #ccc; font-size: 9pt; color: #666;">
+  <p><strong>Document Generated:</strong> {{ generatedDate | date: "%d %B %Y at %H:%M" }}</p>
+  <p><strong>Client:</strong> {{ clientInfo.name }} | <strong>ABN:</strong> {{ clientInfo.abn }}</p>
+  <p><strong>Tax Year:</strong> {{ taxYear }}</p>
+</div>
+
+{% endblock %}
+
