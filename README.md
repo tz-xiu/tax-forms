@@ -1,6 +1,6 @@
 # Tax Forms Engine
 
-> Dynamic Australian Tax Reporting Engine - Automate BAS, Depreciation, and Profit & Loss document generation from CSV data
+> Dynamic Australian Tax Reporting Engine - Automate tax document generation from CSV data
 
 ## 📋 Overview
 
@@ -11,6 +11,10 @@ The Tax Forms Engine is a Node.js-based application designed to streamline the g
 - **Business Activity Statement (BAS)** - GST reporting with G1-G11 and 1A-1F calculations
 - **Depreciation Schedule** - Asset depreciation tracking and calculations
 - **Profit & Loss Statement** - Financial performance reporting with categorized income/expenses
+- **Balance Sheet** - Financial position statement with assets, liabilities, and equity
+- **Tax Reconciliation Statement** - Tax calculation and reconciliation reporting
+- **Cash Flow Statement** - Operating, investing, and financing activities reporting
+- **Contractor Payments (TPAR)** - Taxable Payments Annual Report for contractor payments
 
 ## 🚀 Features
 
@@ -85,6 +89,10 @@ The Tax Forms Engine is a Node.js-based application designed to streamline the g
    - Business Activity Statement (BAS)
    - Depreciation Schedule
    - Profit & Loss Statement
+   - Balance Sheet
+   - Tax Reconciliation Statement
+   - Cash Flow Statement
+   - Contractor Payments (TPAR)
 
 5. **Generate document**
    - Click "Preview HTML" to review before generating
@@ -237,6 +245,26 @@ Get list of supported document types
       "type": "profitloss",
       "name": "Profit & Loss Statement",
       "template": "profitloss.liquid"
+    },
+    {
+      "type": "balancesheet",
+      "name": "Balance Sheet",
+      "template": "balancesheet.liquid"
+    },
+    {
+      "type": "taxreconciliation",
+      "name": "Tax Reconciliation Statement",
+      "template": "taxreconciliation.liquid"
+    },
+    {
+      "type": "cashflow",
+      "name": "Cash Flow Statement",
+      "template": "cashflow.liquid"
+    },
+    {
+      "type": "contractorpayments",
+      "name": "Taxable Payments Annual Report (TPAR)",
+      "template": "contractorpayments.liquid"
     }
   ]
 }
@@ -350,8 +378,12 @@ Sample CSV files are provided in the `samples/` directory:
 - `sample-bas.csv` - BAS document data
 - `sample-depreciation.csv` - Depreciation schedule data
 - `sample-profitloss.csv` - Profit & Loss data
+- `sample-balancesheet.csv` - Balance Sheet data
+- `sample-taxreconciliation.csv` - Tax Reconciliation data
+- `sample-cashflow.csv` - Cash Flow Statement data
+- `sample-contractorpayments.csv` - Contractor Payments (TPAR) data
 
-These files demonstrate the expected CSV structure and data format.
+These files demonstrate the expected CSV structure and data format. See [samples/README-CONTRACTOR-PAYMENTS.md](samples/README-CONTRACTOR-PAYMENTS.md) for detailed TPAR documentation.
 
 ## 🤝 Contributing
 

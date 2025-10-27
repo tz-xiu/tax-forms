@@ -466,7 +466,7 @@ class DataMapper {
       address: ''
     };
 
-    const clientSection = data.client_info || data.client || {};
+    const clientSection = data.client_info || data.client || data.business_info || {};
 
     // Extract identity information
     if (clientSection.identity) {
