@@ -1,0 +1,61 @@
+{% layout "_base.liquid" %}
+
+{% assign document_title = "GST Workpaper" %}
+{% assign document_subtitle = period %}
+
+{% block additional_styles %}
+<style>
+  .wp-table th { background-color: #003366; color: #fff; }
+  .wp-table td.amount { text-align: right; font-family: 'Courier New', monospace; }
+  .section-heading { margin-top: 10px; }
+  .summary-box { background:#f6fbff; border:1px solid #bcd; padding:12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2 class="section-heading">Summary</h2>
+<div class="summary-box mb-20">
+  <div><strong>Method:</strong> {{ summary.method }}</div>
+  <div><strong>Basis:</strong> {{ summary.basis }}</div>
+  {% if summary.notes %}
+  <div><strong>Notes:</strong> {{ summary.notes }}</div>
+  {% endif %}
+</div>
+
+<h2 class="section-heading">GST Details</h2>
+<table class="wp-table">
+  <thead>
+    <tr>
+      <th>Type</th>
+      <th>Category</th>
+      <th>Code</th>
+      <th>Description</th>
+      <th class="amount-header">Ex GST</th>
+      <th class="amount-header">GST</th>
+      <th class="amount-header">Inc GST</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for line in lines %}
+    <tr>
+      <td>{{ line.type }}</td>
+      <td>{{ line.category }}</td>
+      <td>{{ line.code }}</td>
+      <td>{{ line.description }}</td>
+      <td class="amount">{{ line.amountExGST | currency }}</td>
+      <td class="amount">{{ line.gstAmount | currency }}</td>
+      <td class="amount">{{ line.amountIncGST | currency }}</td>
+    </tr>
+    {% endfor %}
+    <tr class="total-row">
+      <td colspan="4">Totals</td>
+      <td class="amount">{{ totals.amountExGST | currency }}</td>
+      <td class="amount">{{ totals.gstAmount | currency }}</td>
+      <td class="amount">{{ totals.amountIncGST | currency }}</td>
+    </tr>
+  </tbody>
+  </table>
+
+{% endblock %}
+
+

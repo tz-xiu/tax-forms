@@ -25,6 +25,34 @@ const generateFromPreview = document.getElementById('generateFromPreview');
 
 let selectedFile = null;
 
+// Category Tab Switching
+const tabButtons = document.querySelectorAll('.tab-btn');
+const categoryContents = document.querySelectorAll('.category-content');
+
+tabButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const category = btn.dataset.category;
+    
+    // Update active tab button
+    tabButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    
+    // Update active content
+    categoryContents.forEach(content => {
+      content.classList.remove('active');
+      if (content.id === category) {
+        content.classList.add('active');
+        
+        // Auto-select the first document in this category
+        const firstRadio = content.querySelector('input[type="radio"]');
+        if (firstRadio) {
+          firstRadio.checked = true;
+        }
+      }
+    });
+  });
+});
+
 // Upload Zone - Click
 uploadZone.addEventListener('click', () => {
   fileInput.click();

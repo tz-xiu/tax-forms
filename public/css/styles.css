@@ -134,6 +134,58 @@ body {
   background: #cc0000;
 }
 
+/* Category Tabs */
+.category-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 25px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  padding: 12px 24px;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  color: #666;
+  border-bottom: 3px solid transparent;
+  transition: all 0.3s ease;
+  margin-bottom: -2px;
+}
+
+.tab-btn:hover {
+  color: #667eea;
+  background: #f9f9ff;
+}
+
+.tab-btn.active {
+  color: #667eea;
+  border-bottom-color: #667eea;
+}
+
+/* Category Content */
+.category-content {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.category-content.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Document Types */
 .document-types {
   display: grid;
@@ -417,11 +469,299 @@ body {
 }
 
 /* Responsive */
-@media (max-width: 768px) {
-  .header h1 {
-    font-size: 1.8em;
+
+/* Extra Small Mobile Devices (max-width: 480px) */
+@media (max-width: 480px) {
+  body {
+    padding: 10px;
   }
 
+  .header {
+    margin-bottom: 20px;
+  }
+
+  .header h1 {
+    font-size: 1.5em;
+    margin-bottom: 8px;
+  }
+
+  .tagline {
+    font-size: 0.95em;
+  }
+
+  .card {
+    padding: 15px;
+    margin-bottom: 15px;
+  }
+
+  .card h2 {
+    font-size: 1.3em;
+    margin-bottom: 8px;
+  }
+
+  .instruction {
+    font-size: 0.9em;
+    margin-bottom: 15px;
+  }
+
+  .upload-zone {
+    padding: 20px 15px;
+  }
+
+  .upload-icon {
+    font-size: 2.5em;
+    margin-bottom: 8px;
+  }
+
+  .upload-text {
+    font-size: 0.95em;
+  }
+
+  .upload-hint {
+    font-size: 0.85em;
+  }
+
+  .file-info {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 12px 15px;
+  }
+
+  .file-details {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .btn-remove {
+    align-self: flex-end;
+  }
+
+  .category-tabs {
+    gap: 5px;
+    margin-bottom: 20px;
+  }
+
+  .tab-btn {
+    padding: 10px 16px;
+    font-size: 0.9em;
+    flex: 1;
+  }
+
+  .document-types {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .document-type-card .card-content {
+    padding: 15px;
+  }
+
+  .card-icon {
+    font-size: 2.5em;
+  }
+
+  .document-type-card h3 {
+    font-size: 1em;
+    margin-bottom: 6px;
+  }
+
+  .document-type-card p {
+    font-size: 0.85em;
+  }
+
+  .checkbox-label {
+    font-size: 0.9em;
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn {
+    padding: 14px 20px;
+    font-size: 0.95em;
+    min-height: 44px;
+  }
+
+  .alert {
+    padding: 15px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .alert-icon {
+    font-size: 1.5em;
+  }
+
+  .alert-content h3 {
+    font-size: 1em;
+  }
+
+  .alert-content p {
+    font-size: 0.9em;
+  }
+
+  .alert-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+
+  .modal-content {
+    width: 95%;
+    max-height: 95vh;
+  }
+
+  .modal-header {
+    padding: 15px 20px;
+  }
+
+  .modal-header h2 {
+    font-size: 1.2em;
+  }
+
+  .modal-body {
+    padding: 15px;
+  }
+
+  .modal-body iframe {
+    height: 400px;
+  }
+
+  .modal-footer {
+    padding: 15px 20px;
+    flex-direction: column;
+  }
+
+  .modal-footer .btn {
+    width: 100%;
+  }
+
+  .footer {
+    margin-top: 30px;
+    padding: 15px;
+    font-size: 0.9em;
+  }
+
+  .footer-note {
+    font-size: 0.85em;
+  }
+}
+
+/* Mobile Devices (481px - 767px) */
+@media (min-width: 481px) and (max-width: 767px) {
+  body {
+    padding: 15px;
+  }
+
+  .header {
+    margin-bottom: 30px;
+  }
+
+  .header h1 {
+    font-size: 2em;
+  }
+
+  .tagline {
+    font-size: 1em;
+  }
+
+  .card {
+    padding: 20px;
+  }
+
+  .card h2 {
+    font-size: 1.5em;
+  }
+
+  .upload-zone {
+    padding: 30px 20px;
+  }
+
+  .upload-icon {
+    font-size: 3.5em;
+  }
+
+  .category-tabs {
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+
+  .tab-btn {
+    padding: 11px 20px;
+    font-size: 0.95em;
+  }
+
+  .document-types {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .document-type-card .card-content {
+    padding: 18px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .modal-content {
+    width: 92%;
+  }
+
+  .modal-body iframe {
+    height: 500px;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+  }
+}
+
+/* Tablet Devices (768px - 1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .container {
+    max-width: 750px;
+  }
+
+  .card {
+    padding: 25px;
+  }
+
+  .header h1 {
+    font-size: 2.2em;
+  }
+
+  .document-types {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .actions {
+    gap: 12px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .modal-content {
+    width: 85%;
+    max-width: 700px;
+  }
+
+  .modal-body iframe {
+    height: 550px;
+  }
+}
+
+/* Standard Mobile Fallback (max-width: 767px) */
+@media (max-width: 767px) {
   .document-types {
     grid-template-columns: 1fr;
   }
@@ -430,8 +770,35 @@ body {
     flex-direction: column;
   }
 
-  .modal-content {
-    width: 95%;
+  .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+/* Ensure minimum touch target sizes on touch devices */
+@media (hover: none) and (pointer: coarse) {
+  .btn,
+  .btn-remove,
+  .tab-btn,
+  .document-type-card .card-content,
+  .checkbox-label input[type="checkbox"],
+  .alert-close,
+  .modal-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .tab-btn {
+    padding: 12px 20px;
+  }
+
+  .checkbox-label {
+    padding: 8px 0;
+  }
+
+  .upload-zone {
+    min-height: 120px;
   }
 }
 

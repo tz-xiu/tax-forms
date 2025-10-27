@@ -71,6 +71,24 @@ class TemplateService {
   }
 
   /**
+   * Render GST Workpaper
+   * @param {Object} data - GST workpaper data
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderWorkpaperGST(data) {
+    return await templateEngine.render('workpaper_gst', data);
+  }
+
+  /**
+   * Render Generic Workpaper
+   * @param {Object} data - Generic workpaper data
+   * @returns {Promise<string>} Rendered HTML
+   */
+  async renderWorkpaperGeneric(data) {
+    return await templateEngine.render('workpaper_generic', data);
+  }
+
+  /**
    * Add watermark to HTML content
    * @param {string} html - Original HTML
    * @param {string} watermarkText - Watermark text (default: DRAFT)
@@ -155,6 +173,20 @@ class TemplateService {
     case 'contractorpayments':
       html = await this.renderContractorPayments(data);
       break;
+    case 'workpaper_gst':
+      html = await this.renderWorkpaperGST(data);
+      break;
+    case 'workpaper_bank':
+    case 'workpaper_ar':
+    case 'workpaper_ap':
+    case 'workpaper_inventory':
+    case 'workpaper_loans':
+    case 'workpaper_payroll':
+    case 'workpaper_super':
+    case 'workpaper_fixedassets':
+    case 'workpaper_index':
+      html = await this.renderWorkpaperGeneric(data);
+      break;
     default:
       throw new Error(`Unknown document type: ${documentType}`);
     }
@@ -173,7 +205,8 @@ class TemplateService {
    * @returns {boolean} True if template exists
    */
   hasTemplate(documentType) {
-    const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments'];
+    const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
+      'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index'];
     return validTypes.includes(documentType);
   }
 

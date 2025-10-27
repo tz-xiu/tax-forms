@@ -136,7 +136,21 @@ class PDFGenerator {
     const titles = {
       bas: 'Business Activity Statement',
       depreciation: 'Depreciation Schedule',
-      profitloss: 'Profit & Loss Statement'
+      profitloss: 'Profit & Loss Statement',
+      balancesheet: 'Balance Sheet',
+      taxreconciliation: 'Tax Reconciliation Statement',
+      cashflow: 'Cash Flow Statement',
+      contractorpayments: 'Contractor Payments (TPAR)',
+      workpaper_gst: 'GST Workpaper',
+      workpaper_bank: 'Bank Reconciliation Workpaper',
+      workpaper_ar: 'Accounts Receivable Workpaper',
+      workpaper_ap: 'Accounts Payable Workpaper',
+      workpaper_inventory: 'Inventory Valuation Workpaper',
+      workpaper_loans: 'Loans Reconciliation Workpaper',
+      workpaper_payroll: 'Payroll Summary Workpaper',
+      workpaper_super: 'Superannuation Workpaper',
+      workpaper_fixedassets: 'Fixed Assets Workpaper',
+      workpaper_index: 'Workpaper Index'
     };
 
     options.documentTitle = titles[templateName] || 'Tax Document';

@@ -15,6 +15,17 @@ The Tax Forms Engine is a Node.js-based application designed to streamline the g
 - **Tax Reconciliation Statement** - Tax calculation and reconciliation reporting
 - **Cash Flow Statement** - Operating, investing, and financing activities reporting
 - **Contractor Payments (TPAR)** - Taxable Payments Annual Report for contractor payments
+- **Workpapers (for small businesses):**
+  - GST Workpaper (`workpaper_gst`)
+  - Bank Reconciliation Workpaper (`workpaper_bank`)
+  - Accounts Receivable Workpaper (`workpaper_ar`)
+  - Accounts Payable Workpaper (`workpaper_ap`)
+  - Inventory Valuation Workpaper (`workpaper_inventory`)
+  - Loans Reconciliation Workpaper (`workpaper_loans`)
+  - Payroll Summary Workpaper (`workpaper_payroll`)
+  - Superannuation Workpaper (`workpaper_super`)
+  - Fixed Assets Workpaper (`workpaper_fixedassets`)
+  - Workpaper Index (`workpaper_index`)
 
 ## 🚀 Features
 
@@ -134,6 +145,53 @@ npm run test:watch
 # Generate coverage report
 npm run test:coverage
 ```
+
+### E2E Testing with Playwright
+
+The project includes end-to-end tests using Playwright to verify the complete user workflow from file upload to PDF generation.
+
+#### Prerequisites
+
+Before running E2E tests, install Playwright browsers:
+
+```bash
+npx playwright install chromium
+```
+
+#### Running E2E Tests
+
+```bash
+# Run E2E tests (headless mode)
+npm run test:e2e
+
+# Run E2E tests with browser UI visible
+npm run test:e2e:headed
+
+# Run E2E tests with Playwright UI mode
+npm run test:e2e:ui
+
+# Run E2E tests in debug mode with step-through
+npm run test:e2e:debug
+```
+
+#### Test Coverage
+
+The E2E test suite covers:
+
+- **BAS Document Generation**: File upload, preview, and PDF generation
+- **Depreciation Document Generation**: Complete workflow for depreciation schedules
+- **Profit & Loss Document Generation**: P&L statement generation
+- **UI Interactions**: Tab switching, file removal, error handling, and checkbox toggles
+
+#### Test Reports
+
+After running tests, view the HTML report:
+
+```bash
+npx playwright show-report playwright-report
+```
+
+Screenshots and videos are captured on test failures for debugging.
 
 ### Code Quality
 
@@ -337,7 +395,7 @@ Generate PDF document from CSV
 
 **Parameters:**
 - `csvFile` (file): CSV file to upload
-- `type` (path): Document type (bas, depreciation, profitloss)
+- `type` (path): Document type (bas, depreciation, profitloss, balancesheet, taxreconciliation, cashflow, contractorpayments, workpaper_*)
 - `draft` (query): Include draft watermark (default: true)
 - `format` (query): PDF format (default: A4)
 
@@ -349,7 +407,7 @@ Generate HTML preview without PDF conversion
 
 **Parameters:**
 - `csvFile` (file): CSV file to upload
-- `type` (path): Document type (bas, depreciation, profitloss)
+- `type` (path): Document type (bas, depreciation, profitloss, balancesheet, taxreconciliation, cashflow, contractorpayments, workpaper_*)
 
 **Response:**
 HTML content of the document
@@ -382,6 +440,7 @@ Sample CSV files are provided in the `samples/` directory:
 - `sample-taxreconciliation.csv` - Tax Reconciliation data
 - `sample-cashflow.csv` - Cash Flow Statement data
 - `sample-contractorpayments.csv` - Contractor Payments (TPAR) data
+- Workpaper CSVs: Use sections like `wp_gst`, `wp_bank`, `wp_ar`, `wp_ap`, `wp_inventory`, `wp_loans`, `wp_payroll`, `wp_super`, `wp_fixedassets`, `wp_index` alongside `income`/`expenses` where relevant.
 
 These files demonstrate the expected CSV structure and data format. See [samples/README-CONTRACTOR-PAYMENTS.md](samples/README-CONTRACTOR-PAYMENTS.md) for detailed TPAR documentation.
 

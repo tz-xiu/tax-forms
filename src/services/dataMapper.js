@@ -1043,6 +1043,165 @@ class DataMapper {
   }
 
   /**
+   * Map CSV data to GST Workpaper
+   * Expected sections: wp_gst (summary), income, expenses
+   * @param {Object} hierarchicalData - Parsed CSV data
+   * @returns {Object} GST workpaper data
+   */
+  mapToWorkpaperGST(hierarchicalData) {
+    const clientInfo = this.extractClientInfo(hierarchicalData);
+    const period = this.extractPeriod(hierarchicalData);
+
+    // Extract GST summary fields from wp_gst section if present
+    const wpGst = hierarchicalData.wp_gst || {};
+    const summary = {
+      method: this.safeGetDescription(wpGst.settings, 'METHOD') || 'Accrual',
+      basis: this.safeGetDescription(wpGst.settings, 'BASIS') || 'Quarterly',
+      notes: this.safeGetDescription(wpGst, 'NOTES') || ''
+    };
+
+    // Build detailed lines from income and expenses sections
+    const gstLines = [];
+
+    const pushLines = (sectionName, type) => {
+      const section = hierarchicalData[sectionName];
+      if (!section) return;
+      for (const category in section) {
+        const categoryData = section[category];
+        if (categoryData && typeof categoryData === 'object') {
+          if (categoryData.description !== undefined) {
+            gstLines.push({
+              type,
+              category,
+              description: categoryData.description,
+              amountExGST: this.getOtherNumber(categoryData.other_data, 'amount_ex_gst'),
+              gstAmount: this.getOtherNumber(categoryData.other_data, 'gst_amount'),
+              amountIncGST: this.getOtherNumber(categoryData.other_data, 'amount_inc_gst') || (categoryData.amount || 0),
+              code: null
+            });
+          } else {
+            for (const code in categoryData) {
+              const item = categoryData[code];
+              if (item && typeof item === 'object') {
+                const amountIncGST = item.amount || 0;
+                const gstAmount = this.getOtherNumber(item.other_data, 'gst_amount');
+                const amountExGST = this.getOtherNumber(item.other_data, 'amount_ex_gst') || (amountIncGST - gstAmount);
+                gstLines.push({
+                  type,
+                  category,
+                  code,
+                  description: item.description,
+                  amountExGST,
+                  gstAmount,
+                  amountIncGST
+                });
+              }
+            }
+          }
+        }
+      }
+    };
+
+    pushLines('income', 'income');
+    pushLines('expenses', 'expense');
+
+    // Totals
+    const totals = gstLines.reduce((acc, line) => {
+      acc.amountExGST += line.amountExGST || 0;
+      acc.gstAmount += line.gstAmount || 0;
+      acc.amountIncGST += line.amountIncGST || 0;
+      return acc;
+    }, { amountExGST: 0, gstAmount: 0, amountIncGST: 0 });
+
+    totals.amountExGST = Math.round(totals.amountExGST * 100) / 100;
+    totals.gstAmount = Math.round(totals.gstAmount * 100) / 100;
+    totals.amountIncGST = Math.round(totals.amountIncGST * 100) / 100;
+
+    return {
+      clientInfo,
+      period,
+      summary,
+      lines: gstLines,
+      totals,
+      documentType: 'GST Workpaper',
+      generatedDate: new Date().toISOString()
+    };
+  }
+
+  /**
+   * Map CSV data to a Generic Workpaper
+   * Accepts a section name that represents the workpaper root (e.g., wp_bank)
+   * @param {Object} hierarchicalData - Parsed CSV data
+   * @param {string} sectionName - Root section name for the workpaper
+   * @param {string} displayName - Document display name
+   * @returns {Object} Generic workpaper data
+   */
+  mapToWorkpaperGeneric(hierarchicalData, sectionName, displayName) {
+    const clientInfo = this.extractClientInfo(hierarchicalData);
+    const period = this.extractPeriod(hierarchicalData);
+    const section = hierarchicalData[sectionName] || {};
+
+    // Flatten section items to rows
+    const rows = [];
+    for (const category in section) {
+      const categoryData = section[category];
+      if (!categoryData || typeof categoryData !== 'object') continue;
+      if (categoryData.description !== undefined) {
+        rows.push({
+          category,
+          description: categoryData.description,
+          amount: parseFloat(categoryData.amount) || 0,
+          notes: (categoryData.other_data && categoryData.other_data.notes) || ''
+        });
+      } else {
+        for (const code in categoryData) {
+          const item = categoryData[code];
+          if (item && typeof item === 'object') {
+            rows.push({
+              category,
+              code,
+              description: item.description,
+              amount: parseFloat(item.amount) || 0,
+              notes: (item.other_data && item.other_data.notes) || ''
+            });
+          }
+        }
+      }
+    }
+
+    const total = Math.round(rows.reduce((sum, r) => sum + (r.amount || 0), 0) * 100) / 100;
+
+    return {
+      clientInfo,
+      period,
+      sectionName,
+      rows,
+      total,
+      documentType: displayName || 'Workpaper',
+      generatedDate: new Date().toISOString()
+    };
+  }
+
+  // Helpers
+  safeGetDescription(section, code) {
+    try {
+      const item = section && section[code];
+      if (!item) return '';
+      if (typeof item === 'object' && item.description !== undefined) return item.description;
+      return String(item);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  getOtherNumber(other, key) {
+    if (!other) return 0;
+    const val = other[key];
+    const num = parseFloat(val);
+    return isNaN(num) ? 0 : num;
+  }
+
+  /**
    * Extract business info for TPAR
    * @param {Object} data - Hierarchical data
    * @returns {Object} Business information

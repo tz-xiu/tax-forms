@@ -1,0 +1,45 @@
+{% layout "_base.liquid" %}
+
+{% assign document_title = documentType | default: "Workpaper" %}
+{% assign document_subtitle = period %}
+
+{% block additional_styles %}
+<style>
+  .wp-table th { background-color: #003366; color: #fff; }
+  .wp-table td.amount { text-align: right; font-family: 'Courier New', monospace; }
+  .section-heading { margin-top: 10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2 class="section-heading">Details</h2>
+<table class="wp-table">
+  <thead>
+    <tr>
+      <th>Category</th>
+      <th>Code</th>
+      <th>Description</th>
+      <th class="amount-header">Amount</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.category }}</td>
+      <td>{{ row.code }}</td>
+      <td>{{ row.description }}</td>
+      <td class="amount">{{ row.amount | currency }}</td>
+      <td>{{ row.notes }}</td>
+    </tr>
+    {% endfor %}
+    <tr class="total-row">
+      <td colspan="3">Total</td>
+      <td class="amount">{{ total | currency }}</td>
+      <td></td>
+    </tr>
+  </tbody>
+</table>
+{% endblock %}
+
+

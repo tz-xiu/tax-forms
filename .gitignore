@@ -16,6 +16,11 @@ uploads/
 coverage/
 .nyc_output/
 
+# Playwright
+playwright-report/
+test-results/
+playwright/.cache/
+
 # Logs
 logs
 *.log

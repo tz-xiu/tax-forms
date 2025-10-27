@@ -27,8 +27,9 @@ router.post('/parse-csv', upload.single('csvFile'), async (req, res) => {
     }
 
     // Get document type from query param
-    const docType = req.query.type || req.body.type || 'bas';
-    const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments'];
+  const docType = req.query.type || req.body.type || 'bas';
+  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
+    'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index'];
 
     if (!validTypes.includes(docType)) {
       return res.status(400).json({ 
@@ -74,6 +75,46 @@ router.post('/parse-csv', upload.single('csvFile'), async (req, res) => {
     case 'contractorpayments':
       templateData = dataMapper.mapToContractorPayments(hierarchicalData);
       documentName = 'Taxable Payments Annual Report (TPAR)';
+      break;
+    case 'workpaper_gst':
+      templateData = dataMapper.mapToWorkpaperGST(hierarchicalData);
+      documentName = 'GST Workpaper';
+      break;
+    case 'workpaper_bank':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_bank', 'Bank Reconciliation Workpaper');
+      documentName = 'Bank Reconciliation Workpaper';
+      break;
+    case 'workpaper_ar':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_ar', 'Accounts Receivable Workpaper');
+      documentName = 'Accounts Receivable Workpaper';
+      break;
+    case 'workpaper_ap':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_ap', 'Accounts Payable Workpaper');
+      documentName = 'Accounts Payable Workpaper';
+      break;
+    case 'workpaper_inventory':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_inventory', 'Inventory Valuation Workpaper');
+      documentName = 'Inventory Valuation Workpaper';
+      break;
+    case 'workpaper_loans':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_loans', 'Loans Reconciliation Workpaper');
+      documentName = 'Loans Reconciliation Workpaper';
+      break;
+    case 'workpaper_payroll':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_payroll', 'Payroll Summary Workpaper');
+      documentName = 'Payroll Summary Workpaper';
+      break;
+    case 'workpaper_super':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_super', 'Superannuation Workpaper');
+      documentName = 'Superannuation Workpaper';
+      break;
+    case 'workpaper_fixedassets':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_fixedassets', 'Fixed Assets Workpaper');
+      documentName = 'Fixed Assets Workpaper';
+      break;
+    case 'workpaper_index':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_index', 'Workpaper Index');
+      documentName = 'Workpaper Index';
       break;
     default:
       return res.status(400).json({ 
@@ -440,7 +481,8 @@ router.post('/generate/profitloss', upload.single('csvFile'), async (req, res) =
  */
 router.post('/generate/:type/pdf', upload.single('csvFile'), async (req, res) => {
   const docType = req.params.type;
-  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments'];
+  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
+    'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index'];
 
   try {
     // Validate document type
@@ -499,6 +541,46 @@ router.post('/generate/:type/pdf', upload.single('csvFile'), async (req, res) =>
       templateData = dataMapper.mapToContractorPayments(hierarchicalData);
       documentName = 'Taxable Payments Annual Report (TPAR)';
       break;
+    case 'workpaper_gst':
+      templateData = dataMapper.mapToWorkpaperGST(hierarchicalData);
+      documentName = 'GST Workpaper';
+      break;
+    case 'workpaper_bank':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_bank', 'Bank Reconciliation Workpaper');
+      documentName = 'Bank Reconciliation Workpaper';
+      break;
+    case 'workpaper_ar':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_ar', 'Accounts Receivable Workpaper');
+      documentName = 'Accounts Receivable Workpaper';
+      break;
+    case 'workpaper_ap':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_ap', 'Accounts Payable Workpaper');
+      documentName = 'Accounts Payable Workpaper';
+      break;
+    case 'workpaper_inventory':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_inventory', 'Inventory Valuation Workpaper');
+      documentName = 'Inventory Valuation Workpaper';
+      break;
+    case 'workpaper_loans':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_loans', 'Loans Reconciliation Workpaper');
+      documentName = 'Loans Reconciliation Workpaper';
+      break;
+    case 'workpaper_payroll':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_payroll', 'Payroll Summary Workpaper');
+      documentName = 'Payroll Summary Workpaper';
+      break;
+    case 'workpaper_super':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_super', 'Superannuation Workpaper');
+      documentName = 'Superannuation Workpaper';
+      break;
+    case 'workpaper_fixedassets':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_fixedassets', 'Fixed Assets Workpaper');
+      documentName = 'Fixed Assets Workpaper';
+      break;
+    case 'workpaper_index':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_index', 'Workpaper Index');
+      documentName = 'Workpaper Index';
+      break;
     }
 
     // Generate PDF
@@ -552,7 +634,8 @@ router.post('/generate/:type/pdf', upload.single('csvFile'), async (req, res) =>
  */
 router.post('/generate/:type/preview', upload.single('csvFile'), async (req, res) => {
   const docType = req.params.type;
-  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments'];
+  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
+    'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index'];
 
   try {
     // Validate document type
@@ -598,6 +681,36 @@ router.post('/generate/:type/preview', upload.single('csvFile'), async (req, res
     case 'contractorpayments':
       templateData = dataMapper.mapToContractorPayments(hierarchicalData);
       break;
+    case 'workpaper_gst':
+      templateData = dataMapper.mapToWorkpaperGST(hierarchicalData);
+      break;
+    case 'workpaper_bank':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_bank', 'Bank Reconciliation Workpaper');
+      break;
+    case 'workpaper_ar':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_ar', 'Accounts Receivable Workpaper');
+      break;
+    case 'workpaper_ap':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_ap', 'Accounts Payable Workpaper');
+      break;
+    case 'workpaper_inventory':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_inventory', 'Inventory Valuation Workpaper');
+      break;
+    case 'workpaper_loans':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_loans', 'Loans Reconciliation Workpaper');
+      break;
+    case 'workpaper_payroll':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_payroll', 'Payroll Summary Workpaper');
+      break;
+    case 'workpaper_super':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_super', 'Superannuation Workpaper');
+      break;
+    case 'workpaper_fixedassets':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_fixedassets', 'Fixed Assets Workpaper');
+      break;
+    case 'workpaper_index':
+      templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_index', 'Workpaper Index');
+      break;
     }
 
     const html = await templateService.generateDocument(docType, templateData, true);
@@ -641,8 +754,10 @@ router.post('/generate/batch', upload.single('csvFile'), async (req, res) => {
     const hierarchicalData = csvParser.parseCSV(req.file.buffer);
 
     // Determine which documents to generate (from request body or all)
-    const requestedTypes = req.body.types || ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments'];
-    const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments'];
+  const requestedTypes = req.body.types || ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
+    'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index'];
+  const validTypes = ['bas', 'depreciation', 'profitloss', 'balancesheet', 'taxreconciliation', 'cashflow', 'contractorpayments',
+    'workpaper_gst', 'workpaper_bank', 'workpaper_ar', 'workpaper_ap', 'workpaper_inventory', 'workpaper_loans', 'workpaper_payroll', 'workpaper_super', 'workpaper_fixedassets', 'workpaper_index'];
     const types = requestedTypes.filter(t => validTypes.includes(t));
 
     if (types.length === 0) {
@@ -677,6 +792,36 @@ router.post('/generate/batch', upload.single('csvFile'), async (req, res) => {
         break;
       case 'contractorpayments':
         templateData = dataMapper.mapToContractorPayments(hierarchicalData);
+        break;
+      case 'workpaper_gst':
+        templateData = dataMapper.mapToWorkpaperGST(hierarchicalData);
+        break;
+      case 'workpaper_bank':
+        templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_bank', 'Bank Reconciliation Workpaper');
+        break;
+      case 'workpaper_ar':
+        templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_ar', 'Accounts Receivable Workpaper');
+        break;
+      case 'workpaper_ap':
+        templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_ap', 'Accounts Payable Workpaper');
+        break;
+      case 'workpaper_inventory':
+        templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_inventory', 'Inventory Valuation Workpaper');
+        break;
+      case 'workpaper_loans':
+        templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_loans', 'Loans Reconciliation Workpaper');
+        break;
+      case 'workpaper_payroll':
+        templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_payroll', 'Payroll Summary Workpaper');
+        break;
+      case 'workpaper_super':
+        templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_super', 'Superannuation Workpaper');
+        break;
+      case 'workpaper_fixedassets':
+        templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_fixedassets', 'Fixed Assets Workpaper');
+        break;
+      case 'workpaper_index':
+        templateData = dataMapper.mapToWorkpaperGeneric(hierarchicalData, 'wp_index', 'Workpaper Index');
         break;
       default:
         continue;

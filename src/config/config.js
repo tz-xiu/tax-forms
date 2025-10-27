@@ -103,6 +103,57 @@ module.exports = {
       sections: ['business_info', 'contractors'],
       paymentTypes: ['labour', 'materials', 'other'],
       industries: ['building_construction', 'cleaning', 'courier', 'road_freight', 'information_technology', 'security_investigation_surveillance']
+    },
+    // Workpapers
+    workpaper_gst: {
+      name: 'GST Workpaper',
+      template: 'workpaper_gst.liquid',
+      sections: ['wp_gst', 'income', 'expenses']
+    },
+    workpaper_bank: {
+      name: 'Bank Reconciliation Workpaper',
+      template: 'workpaper_generic.liquid',
+      section: 'wp_bank'
+    },
+    workpaper_ar: {
+      name: 'Accounts Receivable Workpaper',
+      template: 'workpaper_generic.liquid',
+      section: 'wp_ar'
+    },
+    workpaper_ap: {
+      name: 'Accounts Payable Workpaper',
+      template: 'workpaper_generic.liquid',
+      section: 'wp_ap'
+    },
+    workpaper_inventory: {
+      name: 'Inventory Valuation Workpaper',
+      template: 'workpaper_generic.liquid',
+      section: 'wp_inventory'
+    },
+    workpaper_loans: {
+      name: 'Loans Reconciliation Workpaper',
+      template: 'workpaper_generic.liquid',
+      section: 'wp_loans'
+    },
+    workpaper_payroll: {
+      name: 'Payroll Summary Workpaper',
+      template: 'workpaper_generic.liquid',
+      section: 'wp_payroll'
+    },
+    workpaper_super: {
+      name: 'Superannuation Workpaper',
+      template: 'workpaper_generic.liquid',
+      section: 'wp_super'
+    },
+    workpaper_fixedassets: {
+      name: 'Fixed Assets Workpaper',
+      template: 'workpaper_generic.liquid',
+      section: 'wp_fixedassets'
+    },
+    workpaper_index: {
+      name: 'Workpaper Index',
+      template: 'workpaper_generic.liquid',
+      section: 'wp_index'
     }
   },
 
